@@ -2,6 +2,7 @@
  * 候选人触达 + AI 面试模块（kiki）
  * 视图流：select（选择候选人）→ flow（是否AI面试）→ config（AI面试设置）
  *        → confirm（对话确认考察要点）→ invite（发送邀约）→ phone（电话面试预览）
+ * 布局：左侧岗位列表（黑色选中卡片，与林恩一致）+ 右侧候选人列表 + 底部固定操作栏
  * ============================================================ */
 (function () {
   const M = window.COMATE_MOCK
@@ -9,8 +10,8 @@
 
   const P = {
     view: 'select',
-    selected: [],                 // 已勾选候选人 id
-    dialogStep: 0,                // 对话确认要点：当前步骤
+    selected: [],
+    dialogStep: 0,
     dialogDone: false,
     phoneLive: false,
     phoneSeconds: 0,
@@ -19,16 +20,23 @@
   }
 
   const els = {
-    /* ---------- 视图A：选择候选人 ---------- */
+    /* ---------- 视图A：选择候选人（左侧岗位 + 右侧候选人 + 底部固定） ---------- */
     select() {
+      const jobId = S.activeJob.id
+      const candidates = M.getCandidatesByJob(jobId)
       const sel = new Set(P.selected)
-      const jobCard = (job, i) => `
-        <div class="job-item ${job.id === S.activeJob.id ? 'active' : ''}" data-job="${job.id}">
-          <div class="job-item-main"><strong>${job.title}</strong><span class="muted">${job.company}·中国·${job.city}</span></div>
-          <div class="job-item-num">${job.candidateCount}<small>待触达</small></div>
+      const jobCard = (job) => `
+        <div class="list-card ${job.id === jobId ? 'selected' : ''}" data-job="${job.id}">
+          <div class="list-card-row">
+            <div class="list-card-main">
+              <strong>${job.title}</strong>
+              <span class="muted">${job.dept}·${job.city}</span>
+            </div>
+            <div class="list-card-num">${job.candidateIds.length}<small>候选人</small></div>
+          </div>
         </div>`
-      const candCard = c => `
-        <article class="cand-row ${sel.has(c.id) ? 'checked' : ''}" data-cand="${c.id}">
+      const candCard = (c) => `
+        <div class="cand-row ${sel.has(c.id) ? 'checked' : ''}" data-cand="${c.id}">
           <span class="check-box">${sel.has(c.id) ? '✓' : ''}</span>
           <div class="cand-row-main">
             <div class="cand-row-head"><strong>${c.name}</strong><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></div>
@@ -36,28 +44,28 @@
             <div class="tag-row">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
           </div>
           <div class="cand-row-score"><b>${c.score}%</b><small>匹配度</small></div>
-        </article>`
+        </div>`
       return `
-        <div class="page-wrap touch-page">
+        <div class="touch-page">
           <div class="touch-layout">
-            <aside class="job-panel card">
-              <div class="panel-head"><h3>岗位列表</h3><span class="muted small">共${M.jobs.length}个职位</span></div>
-              <input class="input search" placeholder="搜索职位名称或关键词">
-              <div class="job-list">${M.jobs.map(jobCard).join('')}</div>
+            <aside class="touch-left">
+              <div class="list-head"><h3>岗位列表</h3><span class="muted small">共${M.jobs.length}个职位</span></div>
+              <input class="input search" style="width:100%;margin-bottom:12px;" placeholder="搜索职位名称或关键词">
+              <div class="list-scroll">${M.jobs.map(jobCard).join('')}</div>
             </aside>
-            <section class="touch-main card">
-              <div class="touch-main-head">
+            <section class="touch-right">
+              <div class="touch-right-head">
                 <h2>候选人触达</h2>
                 <span class="selected-count">已选择 <b>${P.selected.length}</b> 人</span>
                 <input class="input search grow" placeholder="搜索候选人姓名或关键词">
                 <button class="btn-ghost">筛选</button>
               </div>
-              <div class="cand-list">${M.candidates.map(candCard).join('')}</div>
-              <div class="touch-footer">
-                <span class="muted">已选择 ${P.selected.length} 人</span>
-                <button class="btn-primary btn-next" ${P.selected.length ? '' : 'disabled'}>下一步：配置面试流程</button>
-              </div>
+              <div class="touch-cand-scroll">${candidates.map(candCard).join('')}</div>
             </section>
+          </div>
+          <div class="touch-footer-bar">
+            <span class="muted">已选择 ${P.selected.length} 人</span>
+            <button class="btn-primary btn-next" ${P.selected.length ? '' : 'disabled'}>下一步：配置面试流程</button>
           </div>
         </div>`
     },
@@ -81,7 +89,7 @@
                 <p class="muted">跳过 AI 面试，直接为候选人安排真人面试日程</p>
               </div>
             </div>
-            <div class="touch-footer">
+            <div class="touch-footer-bar" style="margin-top:20px;">
               <button class="btn-primary" data-next="flow-confirm">确认流程</button>
             </div>
           </div>
@@ -101,7 +109,7 @@
       return `
         <div class="page-wrap">
           <div class="stepper">
-            ${['候选人筛选', '候选人触达', 'AI面试设置', '面试日程', '面试报告'].map((s, i) => `<div class="step ${i < 2 ? 'done' : i === 2 ? 'active' : ''}"><i>${i < 2 ? '✓' : i + 1}</i><span>${s}</span></div>`).join('')}
+            ${['候选人筛选','候选人触达','AI面试设置','面试日程','面试报告'].map((s, i) => `<div class="step ${i < 2 ? 'done' : i === 2 ? 'active' : ''}"><i>${i < 2 ? '✓' : i + 1}</i><span>${s}</span></div>`).join('')}
           </div>
           <div class="config-layout">
             <section class="config-main card">
@@ -141,7 +149,7 @@
                 <h4>考察重点 <span class="muted normal">基于岗位画像与行业最佳实践生成，AI 对话环节可继续优化</span></h4>
                 <div class="focus-list">${M.aiInterviewConfig.focuses.map(f => `<div class="focus-item"><b>${f.title}</b><span class="muted">${f.desc}</span></div>`).join('')}</div>
               </div>
-              <div class="touch-footer">
+              <div class="touch-footer-bar" style="margin-top:16px;">
                 <button class="btn-ghost" data-back="flow">返回</button>
                 <button class="btn-primary" data-next="confirm">确认并生成面试要点</button>
               </div>
@@ -174,7 +182,7 @@
       return `
         <div class="page-wrap">
           <div class="stepper">
-            ${['候选人筛选', '候选人触达', 'AI面试设置', '面试日程', '面试报告'].map((s, i) => `<div class="step ${i < 2 ? 'done' : i === 2 ? 'active' : ''}"><i>${i < 2 ? '✓' : i + 1}</i><span>${s}</span></div>`).join('')}
+            ${['候选人筛选','候选人触达','AI面试设置','面试日程','面试报告'].map((s, i) => `<div class="step ${i < 2 ? 'done' : i === 2 ? 'active' : ''}"><i>${i < 2 ? '✓' : i + 1}</i><span>${s}</span></div>`).join('')}
           </div>
           <div class="confirm-layout">
             <section class="chat-panel card">
@@ -196,56 +204,57 @@
         </div>`
     },
 
-    /* ---------- 视图E：发送 AI 面试邀约 ---------- */
+    /* ---------- 视图E：发送 AI 面试邀约（候选人可勾选，无右侧空白） ---------- */
     invite() {
       const sel = new Set(P.selected)
       const invited = new Set(S.aiInvited)
+      const candidates = P.selected.map(id => M.getCandidate(id)).filter(Boolean)
       const candRow = c => `
-        <tr class="${invited.has(c.id) ? 'invited' : ''}">
-          <td><span class="check-box ${sel.has(c.id) ? 'on' : ''}">${invited.has(c.id) ? '✓' : sel.has(c.id) ? '✓' : ''}</span></td>
-          <td><b>${c.name}</b></td>
-          <td class="muted">${c.title}</td>
-          <td><b>${c.score}</b></td>
-          <td><span class="invite-state ${invited.has(c.id) ? 'sent' : ''}">${invited.has(c.id) ? '已发送邀请' : '未邀请'}</span></td>
-        </tr>`
+        <div class="cand-row ${invited.has(c.id) ? 'checked' : ''}" data-cand-invite="${c.id}">
+          <span class="check-box">${invited.has(c.id) || sel.has(c.id) ? '✓' : ''}</span>
+          <div class="cand-row-main">
+            <div class="cand-row-head"><strong>${c.name}</strong><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></div>
+            <p class="muted">${c.title} @ ${c.company} · ${c.exp} · ${c.location}</p>
+            <div class="tag-row">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          </div>
+          <div class="cand-row-score"><b>${c.score}%</b><small>匹配度</small></div>
+          <span class="invite-state ${invited.has(c.id) ? 'sent' : ''}">${invited.has(c.id) ? '已发送邀请' : '未邀请'}</span>
+        </div>`
       return `
         <div class="page-wrap">
           <div class="stepper">
-            ${['候选人筛选', '候选人触达', 'AI面试设置', '面试日程', '面试报告'].map((s, i) => `<div class="step ${i < 2 ? 'done' : i === 2 ? 'active' : ''}"><i>${i < 2 ? '✓' : i + 1}</i><span>${s}</span></div>`).join('')}
+            ${['候选人筛选','候选人触达','AI面试设置','面试日程','面试报告'].map((s, i) => `<div class="step ${i < 2 ? 'done' : i === 2 ? 'active' : ''}"><i>${i < 2 ? '✓' : i + 1}</i><span>${s}</span></div>`).join('')}
           </div>
-          <div class="invite-layout">
-            <section class="invite-main card">
-              <div class="invite-head">
-                <h2>AI 面试邀约</h2>
-                <div class="invite-mode">
-                  <button class="chip ${S.inviteMode === 'email' ? 'on' : ''}" data-mode="email">邮件</button>
-                  <button class="chip ${S.inviteMode === 'sms' ? 'on' : ''}" data-mode="sms">短信</button>
-                </div>
+          <div class="card" style="max-width:900px;margin:0 auto;">
+            <div class="invite-head">
+              <h2>AI 面试邀约</h2>
+              <div class="invite-mode">
+                <button class="chip ${S.inviteMode === 'email' ? 'on' : ''}" data-mode="email">邮件</button>
+                <button class="chip ${S.inviteMode === 'sms' ? 'on' : ''}" data-mode="sms">短信</button>
               </div>
-              <p class="muted">已选择 <b>${P.selected.length}</b> 位候选人</p>
-              <table class="invite-table">
-                <thead><tr><th></th><th>候选人</th><th>岗位</th><th>匹配分数</th><th>AI 面试状态</th></tr></thead>
-                <tbody>${M.candidates.filter(c => sel.has(c.id)).map(candRow).join('')}</tbody>
-              </table>
-              <div class="invite-editor">
-                <div class="editor-head"><h4>邀约话术模板</h4><span class="chip">默认模板</span></div>
-                <textarea class="input textarea" rows="12">${M.aiInvite.template}</textarea>
-                <div class="editor-actions">
-                  <span class="muted small">插入变量：${M.aiInvite.variables.map(v => `<button class="chip" data-var="${v}">${v}</button>`).join('')}</span>
-                  <span class="muted tiny">${S.inviteMode === 'sms' ? '30' : '312'} / ${S.inviteMode === 'sms' ? '70' : '2000'}</span>
-                </div>
+            </div>
+            <p class="muted">已选择 <b>${P.selected.length}</b> 位候选人，可点击勾选/取消</p>
+            <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;">
+              ${candidates.map(candRow).join('')}
+            </div>
+            <div class="invite-editor">
+              <div class="editor-head"><h4>邀约话术模板</h4><span class="chip">默认模板</span></div>
+              <textarea class="input textarea" rows="10">${M.aiInvite.template}</textarea>
+              <div class="editor-actions">
+                <span class="muted small">插入变量：${M.aiInvite.variables.map(v => `<button class="chip" data-var="${v}">${v}</button>`).join('')}</span>
+                <span class="muted tiny">${S.inviteMode === 'sms' ? '30' : '312'} / ${S.inviteMode === 'sms' ? '70' : '2000'}</span>
               </div>
-              <div class="invite-deadline">
-                <h4>截止时间设置</h4>
-                <input class="input date" value="${M.aiInvite.defaultDeadline}" type="date">
-                <input class="input time" value="${M.aiInvite.defaultDeadlineTime}" type="time">
-                <p class="muted small">候选人需在截止时间前完成 AI 面试</p>
-              </div>
-              <div class="touch-footer">
-                <button class="btn-ghost" data-back="confirm">返回</button>
-                <button class="btn-primary btn-send" data-send>批量发送 AI 面试邀约（${P.selected.length} 人）</button>
-              </div>
-            </section>
+            </div>
+            <div class="invite-deadline">
+              <h4>截止时间设置</h4>
+              <input class="input date" value="${M.aiInvite.defaultDeadline}" type="date">
+              <input class="input time" value="${M.aiInvite.defaultDeadlineTime}" type="time">
+              <p class="muted small">候选人需在截止时间前完成 AI 面试</p>
+            </div>
+            <div class="touch-footer-bar" style="margin-top:16px;">
+              <button class="btn-ghost" data-back="confirm">返回</button>
+              <button class="btn-primary btn-send" data-send>批量发送 AI 面试邀约（${P.selected.length} 人）</button>
+            </div>
           </div>
         </div>`
     },
@@ -253,6 +262,7 @@
     /* ---------- 视图F：电话面试预览 ---------- */
     phone() {
       if (!P.phoneLive) {
+        const firstCand = P.selected.length ? M.getCandidate(P.selected[0]) : { name: '候选人' }
         return `
           <div class="page-wrap">
             <div class="phone-page card">
@@ -263,7 +273,7 @@
               <div class="phone-hero">
                 <div class="phone-ava">AI</div>
                 <h3>AI 面试官已准备完成</h3>
-                <p class="muted">您好，${P.selected.length ? M.candidates.find(c => c.id === P.selected[0]).name : '候选人'}，AI 面试官已就绪，随时为您发起电话面试。</p>
+                <p class="muted">您好，${firstCand.name}，AI 面试官已就绪，随时为您发起电话面试。</p>
                 <button class="btn-phone" data-phone-start>接通电话面试</button>
                 <p class="muted small">通话时长约 20-30 分钟</p>
                 <p class="muted">面试过程中将由 AI 进行语音问答，请在安静环境中接听来电</p>
@@ -300,7 +310,7 @@
         </div>`
     },
 
-    /* ---------- 发送成功状态页 ---------- */
+    /* ---------- 发送成功 ---------- */
     sent() {
       return `
         <div class="page-wrap">
@@ -317,12 +327,17 @@
     }
   }
 
-  /* ---------- 事件绑定 ---------- */
   function bind(root) {
+    /* 岗位切换 */
     root.querySelectorAll('[data-job]').forEach(el => el.addEventListener('click', () => {
-      S.activeJob = M.jobs.find(j => j.id === el.dataset.job)
-      P.render()
+      const job = M.jobs.find(j => j.id === el.dataset.job)
+      if (job) {
+        S.activeJob = job
+        P.selected = []
+        P.render()
+      }
     }))
+    /* 候选人勾选 */
     root.querySelectorAll('[data-cand]').forEach(el => el.addEventListener('click', () => {
       const id = el.dataset.cand
       const i = P.selected.indexOf(id)
@@ -330,14 +345,28 @@
       else P.selected.push(id)
       P.render()
     }))
-    root.querySelector('[data-next="flow-confirm"]')?.addEventListener('click', () => {
-      if (S.aiInterviewEnabled) { P.view = 'config' } else { location.hash = 'recruiter/interview' }
+    /* 邀约页候选人勾选 */
+    root.querySelectorAll('[data-cand-invite]').forEach(el => el.addEventListener('click', () => {
+      const id = el.dataset.candInvite
+      const i = P.selected.indexOf(id)
+      if (i >= 0) P.selected.splice(i, 1)
+      else P.selected.push(id)
       P.render()
-    })
+    }))
+    /* 下一步 */
+    root.querySelectorAll('.btn-next').forEach(el => el.addEventListener('click', () => {
+      if (P.selected.length) { P.view = 'flow'; P.render() }
+    }))
+    /* 流程选择 */
     root.querySelectorAll('[data-flow]').forEach(el => el.addEventListener('click', () => {
       S.aiInterviewEnabled = el.dataset.flow === 'ai'
       root.querySelectorAll('.flow-opt').forEach(o => o.classList.toggle('flow-opt-active', o === el))
     }))
+    root.querySelector('[data-next="flow-confirm"]')?.addEventListener('click', () => {
+      if (S.aiInterviewEnabled) { P.view = 'config' } else { location.hash = 'recruiter/interview' }
+      P.render()
+    })
+    /* 返回 */
     root.querySelectorAll('[data-back]').forEach(el => el.addEventListener('click', e => {
       e.preventDefault()
       if (el.dataset.back === 'select') { P.view = 'select' }
@@ -346,6 +375,7 @@
       if (el.dataset.back === 'invite') { P.view = 'invite' }
       P.render()
     }))
+    /* 页面跳转 */
     root.querySelectorAll('[data-next]').forEach(el => el.addEventListener('click', () => {
       const n = el.dataset.next
       if (n === 'flow') { P.view = 'flow' }
@@ -354,55 +384,34 @@
       if (n === 'interview') { location.hash = 'recruiter/interview'; return }
       P.render()
     }))
-    root.querySelectorAll('[data-dir]').forEach(el => el.addEventListener('click', () => {
-      S.aiConfig.direction = el.dataset.dir
-      P.render()
-    }))
-    root.querySelectorAll('[data-dim]').forEach(el => el.addEventListener('click', () => {
-      toggleArr(S.aiConfig.dimensions, el.dataset.dim)
-      P.render()
-    }))
-    root.querySelectorAll('[data-stack]').forEach(el => el.addEventListener('click', () => {
-      toggleArr(S.aiConfig.stacks, el.dataset.stack)
-      P.render()
-    }))
-    root.querySelectorAll('[data-level]').forEach(el => el.addEventListener('click', () => {
-      S.aiConfig.level = el.dataset.level
-      P.render()
-    }))
-    root.querySelectorAll('[data-count]').forEach(el => el.addEventListener('click', () => {
-      S.aiConfig.count = el.dataset.count
-      P.render()
-    }))
-    root.querySelectorAll('[data-duration]').forEach(el => el.addEventListener('click', () => {
-      S.aiConfig.duration = el.dataset.duration
-      P.render()
-    }))
+    /* AI面试设置参数 */
+    root.querySelectorAll('[data-dir]').forEach(el => el.addEventListener('click', () => { S.aiConfig.direction = el.dataset.dir; P.render() }))
+    root.querySelectorAll('[data-dim]').forEach(el => el.addEventListener('click', () => { toggleArr(S.aiConfig.dimensions, el.dataset.dim); P.render() }))
+    root.querySelectorAll('[data-stack]').forEach(el => el.addEventListener('click', () => { toggleArr(S.aiConfig.stacks, el.dataset.stack); P.render() }))
+    root.querySelectorAll('[data-level]').forEach(el => el.addEventListener('click', () => { S.aiConfig.level = el.dataset.level; P.render() }))
+    root.querySelectorAll('[data-count]').forEach(el => el.addEventListener('click', () => { S.aiConfig.count = el.dataset.count; P.render() }))
+    root.querySelectorAll('[data-duration]').forEach(el => el.addEventListener('click', () => { S.aiConfig.duration = el.dataset.duration; P.render() }))
+    /* 对话 */
     root.querySelectorAll('[data-chat-send]').forEach(el => el.addEventListener('click', () => {
       if (P.dialogStep < 3) P.dialogStep++
       P.render()
     }))
-    root.querySelectorAll('[data-mode]').forEach(el => el.addEventListener('click', () => {
-      S.inviteMode = el.dataset.mode
-      P.render()
-    }))
+    /* 邀约模式 */
+    root.querySelectorAll('[data-mode]').forEach(el => el.addEventListener('click', () => { S.inviteMode = el.dataset.mode; P.render() }))
+    /* 发送 */
     root.querySelector('[data-send]')?.addEventListener('click', () => {
       P.selected.forEach(id => {
-        const c = M.candidates.find(x => x.id === id)
+        const c = M.getCandidate(id)
         if (c) c.aiInterview.status = 'invited'
         if (!S.aiInvited.includes(id)) S.aiInvited.push(id)
       })
       P.view = 'sent'
       P.render()
     })
-    root.querySelector('[data-phone-preview]')?.addEventListener('click', () => {
-      P.view = 'phone'
-      P.phoneLive = false
-      P.render()
-    })
+    /* 电话面试 */
+    root.querySelector('[data-phone-preview]')?.addEventListener('click', () => { P.view = 'phone'; P.phoneLive = false; P.render() })
     root.querySelector('[data-phone-start]')?.addEventListener('click', () => {
-      P.phoneLive = true
-      P.phoneSeconds = 0
+      P.phoneLive = true; P.phoneSeconds = 0
       if (P.phoneTimer) clearInterval(P.phoneTimer)
       P.phoneTimer = setInterval(() => { P.phoneSeconds++ }, 1000)
       P.render()
@@ -413,9 +422,6 @@
       P.view = 'sent'
       P.render()
     })
-    root.querySelectorAll('.btn-next').forEach(el => el.addEventListener('click', () => {
-      if (P.selected.length) { P.view = 'flow'; P.render() }
-    }))
   }
 
   function toggleArr(arr, v) {
@@ -427,15 +433,11 @@
   P.render = function () {
     if (!P.root) return
     const view = P.view
-    if (view === 'sent') {
-      P.root.innerHTML = els.sent()
-    } else if (view === 'phone') {
-      P.root.innerHTML = els.phone()
-    } else {
-      P.root.innerHTML = els[view] ? els[view]() : els.select()
-    }
+    if (view === 'sent') { P.root.innerHTML = els.sent() }
+    else if (view === 'phone') { P.root.innerHTML = els.phone() }
+    else { P.root.innerHTML = els[view] ? els[view]() : els.select() }
     bind(P.root)
-    /* 计时器视图（电话进行中）每秒刷新 */
+    /* 电话进行中：每秒更新计时器 */
     if (view === 'phone' && P.phoneLive && !P.phoneTimer) {
       P.phoneTimer = setInterval(() => {
         P.phoneSeconds++

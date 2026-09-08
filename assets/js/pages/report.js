@@ -1,247 +1,257 @@
 /* ============================================================
  * 面试报告模块（kiki）
- * 视图流：list（报告列表）→ detail（报告详情）
- *   detail 双 tab：report（面试报告）| guide（下一轮面试官指引）
- * 特色：胜任力维度（硬技能+综合素养）可编辑增删，AI 对未观测维度如实标注
+ * 三栏布局：岗位列表 | 候选人列表 | 报告内容（直接显示，可放大/缩小）
+ * 双 Tab：面试报告 / 下一轮面试官指引
+ * 胜任力双模型：硬技能（可编辑增删）+ 综合素养（可编辑增删）
  * ============================================================ */
 (function () {
   const M = window.COMATE_MOCK
   const S = window.ComateState
 
   const P = {
-    view: 'list',
-    tab: 'report',
-    current: 'zhouning',
-    editMode: false,
-    removedHard: [],
-    removedSoft: [],
-    customDims: [],           // { name, verdict:'未观测', evidence:'' }
+    activeCand: 'zhouning',
+    activeTab: 'report',
+    fullscreen: false,
+    hardDims: JSON.parse(JSON.stringify(M.report.dimensions.hard)),
+    softDims: JSON.parse(JSON.stringify(M.report.dimensions.soft)),
     root: null
   }
 
-  function toast(msg) {
-    let t = document.getElementById('toast-box')
-    if (!t) {
-      t = document.createElement('div')
-      t.id = 'toast-box'
-      t.className = 'toast-box'
-      document.body.appendChild(t)
-    }
-    const n = document.createElement('div')
-    n.className = 'toast'
-    n.textContent = msg
-    t.appendChild(n)
-    setTimeout(() => n.remove(), 2200)
-  }
-
-  const els = {
-    /* ---------- 视图A：报告列表 ---------- */
-    list() {
-      const sorted = [...M.candidates].sort((a, b) => b.score - a.score)
-      const row = c => `
-        <div class="report-row ${c.id === P.current ? 'active' : ''}" data-cand="${c.id}">
-          <div><b>${c.name}</b><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span><p class="muted small">${c.title}·${c.exp.replace('工作经验', '经验')}</p><span class="muted tiny">面试日期: 2026-09-08 10:30</span></div>
-          <div class="report-row-score"><b>${c.score}%</b><small>匹配度</small></div>
-        </div>`
-      return `
-        <div class="page-wrap report-page">
-          <div class="report-layout">
-            <aside class="job-panel card">
-              <div class="panel-head"><h3>岗位列表</h3></div>
-              ${M.jobs.map(j => `
-                <div class="job-item ${j.id === S.activeJob.id ? 'active' : ''}" data-job="${j.id}">
-                  <div class="job-item-main"><strong>${j.title}</strong><span class="muted">${j.dept}·${j.city}·${j.salary}</span></div>
-                  <div class="job-item-num">${j.opening || 8}<small>在招</small></div>
-                </div>`).join('')}
-            </aside>
-            <section class="report-mid card">
-              <h3>候选人列表 · ${S.activeJob.title}</h3>
-              <span class="muted small">${sorted.length}人待面试</span>
-              <div class="report-list">${sorted.map(row).join('')}</div>
-            </section>
-            <section class="report-main card">
-              <div class="report-empty">
-                <h2>选择候选人查看面试报告</h2>
-                <p class="muted">点击左侧候选人，查看 AI 面试报告与下一轮面试官指引</p>
-              </div>
-            </section>
-          </div>
-        </div>`
-    },
-
-    /* ---------- 视图B：报告详情 ---------- */
-    detail() {
-      const c = M.candidates.find(x => x.id === P.current)
-      const r = M.report
-      const tabs = `
-        <div class="report-tabs">
-          <button class="rtab ${P.tab === 'report' ? 'active' : ''}" data-tab="report">面试报告</button>
-          <button class="rtab ${P.tab === 'guide' ? 'active' : ''}" data-tab="guide">下一轮面试官指引</button>
-        </div>`
-      if (P.tab === 'guide') {
-        return `
-          <div class="page-wrap report-detail">
-            <div class="report-detail-head">
-              <span class="muted small"><a href="#" data-back="list">← 返回面试报告列表</a></span>
-              <div class="report-actions"><button class="btn-ghost" data-download>下载报告</button><button class="btn-ghost" data-share>分享报告</button></div>
-            </div>
-            <div class="report-cand-head card">
-              <div><h2>${c.name} <span class="prio prio-${c.priority === '强匹配' ? 'high' : 'mid'}">${c.priority}</span></h2><p class="muted">${c.title} · ${c.exp.replace('工作经验', '年工作经验')}</p><p class="muted small">${c.location} ${c.edu} ${c.age}</p><div class="tag-row">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div></div>
-              <div class="cand-head-right"><div class="match-ring"><b>${c.score}%</b><small>匹配度</small></div><span class="badge">推荐等级：${r.level}</span><a href="#" class="muted small" data-full-report>查看完整面试报告</a></div>
-            </div>
-            ${tabs}
-            <div class="guide-body card">
-              <h3>下一轮面试官指引</h3>
-              <p class="muted small">${r.nextRound.intro}</p>
-              <div class="guide-grid">
-                ${r.nextRound.dimensions.map(d => `
-                  <div class="guide-dim">
-                    <h4>${d.title}</h4>
-                    <p class="muted small">${d.desc}</p>
-                    <ol>${d.questions.map(q => `<li>${q}</li>`).join('')}</ol>
-                  </div>`).join('')}
-              </div>
-              <div class="guide-tip">提示：${r.nextRound.tips}</div>
-            </div>
-          </div>`
-      }
-      /* ---------- 面试报告 tab ---------- */
-      const hardDims = r.dimensions.hard.filter(d => !P.removedHard.includes(d.name))
-      const softDims = r.dimensions.soft.filter(d => !P.removedSoft.includes(d.name))
-      const allDims = [...hardDims, ...softDims, ...P.customDims]
-      const dimCard = d => `
-        <div class="dim-card">
-          <div class="dim-head"><b>${d.name}</b><span class="verdict ${d.verdict === '未观测' ? 'none' : d.verdict === '优秀' ? 'good' : 'mid'}">${d.verdict}</span>${P.editMode ? `<button class="btn-ghost tiny" data-remove-dim="${d.name}">移除</button>` : ''}</div>
-          <p class="muted small">${d.evidence || '该维度本轮未观测到相关表现，AI 不做推断。'}</p>
-        </div>`
-      return `
-        <div class="page-wrap report-detail">
-          <div class="report-detail-head">
-            <span class="muted small"><a href="#" data-back="list">← 返回面试报告列表</a></span>
-            <div class="report-actions"><button class="btn-ghost" data-download>下载报告</button><button class="btn-ghost" data-share>分享报告</button></div>
-          </div>
-          <div class="report-cand-head card">
-            <div><h2>${c.name} <span class="prio prio-${c.priority === '强匹配' ? 'high' : 'mid'}">${c.priority}</span></h2><p class="muted">${c.title} · ${c.exp.replace('工作经验', '年工作经验')}</p><p class="muted small">${c.location} ${c.exp.replace('工作经验', '')} ${c.edu} ${c.age}</p><div class="tag-row">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div></div>
-            <div class="cand-head-right"><div class="match-ring"><b>${c.score}%</b><small>匹配度</small></div><span class="badge">推荐等级：${r.level}</span></div>
-          </div>
-          ${tabs}
-          <div class="report-body">
-            <section class="card report-block">
-              <h3>面试总览</h3>
-              <p class="muted">${r.overview}</p>
-              <div class="score-grid">
-                <div class="score-total"><b>${r.score}/100分</b><small>综合评分</small></div>
-                ${r.scores.map(s => `<div class="score-item"><b>${s.score}分</b><span>${s.name}</span><em class="${s.grade === '优秀' ? 'good' : ''}">${s.grade}</em></div>`).join('')}
-              </div>
-            </section>
-            <section class="card report-block">
-              <div class="block-head">
-                <h3>胜任力维度评估</h3>
-                <div class="dim-actions">
-                  <span class="muted tiny">硬技能随岗位画像生成 · 综合素养为企业关注的核心维度</span>
-                  <button class="btn-ghost tiny" data-edit-dims>${P.editMode ? '完成编辑' : '编辑维度'}</button>
-                </div>
-              </div>
-              ${P.editMode ? `
-                <div class="dim-add">
-                  <input class="input" id="new-dim" placeholder="新增维度名称，如：抗压能力">
-                  <button class="btn-ghost" data-add-dim>添加维度</button>
-                  <span class="muted tiny">新增维度 AI 将基于过往面试信息补充评估；未观测到则如实标注</span>
-                </div>` : ''}
-              <h4 class="dim-group">硬技能（胜任力模型）</h4>
-              <div class="dim-grid">${hardDims.map(dimCard).join('')}</div>
-              <h4 class="dim-group">综合素养</h4>
-              <div class="dim-grid">${softDims.map(dimCard).join('')}</div>
-            </section>
-            <section class="card report-block">
-              <h3>候选人是否满足岗位要求的分析</h3>
-              <p class="muted small">综合评估，候选人满足该岗位的核心要求，具备胜任AI产品经理岗位的能力和经验。</p>
-              ${r.matchAnalysis.map(m => `
-                <div class="match-item"><b>${m.item}：<span class="verdict good">${m.verdict}</span></b><p class="muted small">${m.evidence}</p></div>`).join('')}
-            </section>
-            <section class="card report-block">
-              <h3>候选人不足点 / 风险点</h3>
-              ${r.risks.map(x => `<div class="risk-item"><b>${x.item}</b><p class="muted small">${x.detail}</p></div>`).join('')}
-            </section>
-            <section class="card report-block">
-              <h3>整体面试结论与建议摘要</h3>
-              <p class="muted">${r.conclusion}</p>
-              <div class="conclusion-rows">
-                <div><b>推荐结论</b><p>${r.recommendation}</p></div>
-                <div><b>培养建议</b><p>${r.development}</p></div>
-                <div><b>风险提示</b><p>${r.riskTip}</p></div>
-              </div>
-            </section>
-          </div>
-        </div>`
-    }
-  }
-
-  function bind(root) {
-    root.querySelectorAll('[data-job]').forEach(el => el.addEventListener('click', () => {
-      S.activeJob = M.jobs.find(j => j.id === el.dataset.job)
-      P.render()
-    }))
-    root.querySelectorAll('[data-cand]').forEach(el => el.addEventListener('click', () => {
-      P.current = el.dataset.cand
-      P.view = 'detail'
-      P.tab = 'report'
-      P.render()
-    }))
-    root.querySelectorAll('[data-tab]').forEach(el => el.addEventListener('click', () => {
-      P.tab = el.dataset.tab
-      P.render()
-    }))
-    root.querySelectorAll('[data-back]').forEach(el => el.addEventListener('click', e => {
-      e.preventDefault()
-      if (el.dataset.back === 'list') { P.view = 'list'; P.render() }
-    }))
-    root.querySelector('[data-full-report]')?.addEventListener('click', e => {
-      e.preventDefault()
-      P.tab = 'report'
-      P.render()
-    })
-    root.querySelector('[data-download]')?.addEventListener('click', () => toast('报告已生成 PDF（Demo 模拟下载）'))
-    root.querySelector('[data-share]')?.addEventListener('click', () => toast('已复制分享链接（Demo 模拟）'))
-    root.querySelector('[data-edit-dims]')?.addEventListener('click', () => {
-      P.editMode = !P.editMode
-      P.render()
-    })
-    root.querySelector('[data-add-dim]')?.addEventListener('click', () => {
-      const inp = root.querySelector('#new-dim')
-      const name = (inp && inp.value.trim()) || ''
-      if (name) {
-        P.customDims.push({ name, verdict: '未观测', evidence: '新增维度，本轮面试暂未观测到相关表现，建议在后续轮次补充考察。' })
-        P.render()
-        toast('已添加维度「' + name + '」，AI 将基于已有信息补充评估')
-      } else {
-        toast('请输入维度名称')
-      }
-    })
-    root.querySelectorAll('[data-remove-dim]').forEach(el => el.addEventListener('click', () => {
-      const name = el.dataset.removeDim
-      if (P.customDims.some(d => d.name === name)) {
-        P.customDims = P.customDims.filter(d => d.name !== name)
-      } else if (M.report.dimensions.hard.some(d => d.name === name)) {
-        P.removedHard.push(name)
-      } else {
-        P.removedSoft.push(name)
-      }
-      P.render()
-    }))
-  }
-
-  P.render = function () {
+  /* ---------- 渲染：三栏布局 ---------- */
+  function render() {
     if (!P.root) return
-    P.root.innerHTML = els[P.view] ? els[P.view]() : els.list()
-    bind(P.root)
+    const jobId = S.activeJob.id
+    const candidates = M.getCandidatesByJob(jobId)
+    const cand = M.getCandidate(P.activeCand) || candidates[0]
+
+    const jobCard = job => `
+      <div class="list-card ${job.id === jobId ? 'selected' : ''}" data-job="${job.id}">
+        <div class="list-card-row">
+          <div class="list-card-main"><strong>${job.title}</strong><span class="muted">${job.dept}·${job.city}</span></div>
+          <div class="list-card-num">${job.candidateIds.length}<small>候选人</small></div>
+        </div>
+      </div>`
+
+    const candCard = c => `
+      <div class="list-card ${c.id === P.activeCand ? 'selected' : ''}" data-cand="${c.id}">
+        <div class="list-card-row">
+          <div class="list-card-main">
+            <strong>${c.name}</strong>
+            <span class="muted">${c.title}</span>
+          </div>
+          <div class="list-card-score"><b>${c.score}%</b><small>匹配</small></div>
+        </div>
+      </div>`
+
+    const fsClass = P.fullscreen ? 'report-fullscreen' : ''
+    const expandBtn = `<button class="report-expand-btn" data-expand>${P.fullscreen ? '↙ 缩小' : '↗ 放大'}</button>`
+
+    P.root.innerHTML = `
+      <div class="report-layout ${fsClass}">
+        <aside class="report-job-col">
+          <div class="list-head"><h3>岗位列表</h3></div>
+          <div class="list-scroll">${M.jobs.map(jobCard).join('')}</div>
+        </aside>
+        <aside class="report-cand-col">
+          <div class="list-head"><h3>候选人列表</h3><span class="muted small">${candidates.length}人</span></div>
+          <div class="list-scroll">${candidates.map(candCard).join('')}</div>
+        </aside>
+        <section class="report-content-col">
+          ${expandBtn}
+          ${cand ? renderReport(cand) : renderEmpty()}
+        </section>
+      </div>`
+    bind()
+  }
+
+  function renderEmpty() {
+    return `<div class="report-empty"><h2>选择候选人查看面试报告</h2><p class="muted">点击左侧候选人，查看 AI 面试报告与下一轮面试官指引</p></div>`
+  }
+
+  /* ---------- 报告内容 ---------- */
+  function renderReport(cand) {
+    const R = M.report
+    const tabBtn = (id, label) => `<button class="rtab ${P.activeTab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`
+    return `
+      <div class="report-content-scroll">
+        <div class="report-detail-head">
+          <div>
+            <h2>${cand.name} · AI 面试报告</h2>
+            <p class="muted">${cand.title} @ ${cand.company} · ${S.activeJob.title}</p>
+          </div>
+          <div class="report-actions">
+            <button class="btn-ghost">导出 PDF</button>
+            <button class="btn-ghost">分享</button>
+          </div>
+        </div>
+        <div class="report-cand-head">
+          <div>
+            <h3>${cand.name} <span class="prio prio-${cand.priority === '强匹配' ? 'high' : cand.priority === '较匹配' ? 'mid' : 'low'}">${cand.priority}</span></h3>
+            <p class="muted">${cand.title} · ${cand.exp} · ${cand.location}</p>
+            <div class="tag-row">${cand.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          </div>
+          <div class="cand-head-right">
+            <div class="match-ring"><b>${R.score}</b><small>综合评分</small></div>
+            <span class="badge">${R.level}</span>
+          </div>
+        </div>
+        <div class="report-tabs">
+          ${tabBtn('report', '面试报告')}
+          ${tabBtn('guide', '下一轮面试官指引')}
+        </div>
+        ${P.activeTab === 'report' ? renderReportTab(R) : renderGuideTab(R)}
+      </div>`
+  }
+
+  /* ---------- Tab1：面试报告 ---------- */
+  function renderReportTab(R) {
+    const scoreItems = R.scores.map(s => `
+      <div class="score-item"><b>${s.score}</b><span>${s.name}</span><em class="${s.grade === '优秀' ? 'good' : ''}">${s.grade}</em></div>`).join('')
+    const dimCard = (d, type) => `
+      <div class="dim-card">
+        <div class="dim-head">
+          <b>${d.name}</b>
+          <span class="verdict ${d.verdict === '优秀' ? 'good' : d.verdict === '待确认' ? 'mid' : 'none'}">${d.verdict}</span>
+          <button class="btn-ghost tiny" data-del-dim="${type}|${d.name}">删除</button>
+        </div>
+        <p class="muted small">${d.evidence}</p>
+      </div>`
+    const hardAdd = `
+      <div class="dim-add">
+        <input class="input" placeholder="新增硬技能维度名称" data-new-hard>
+        <button class="btn-primary" data-add-hard>添加</button>
+      </div>`
+    const softAdd = `
+      <div class="dim-add">
+        <input class="input" placeholder="新增综合素养维度名称" data-new-soft>
+        <button class="btn-primary" data-add-soft>添加</button>
+      </div>`
+    return `
+      <div class="report-body">
+        <div class="report-block card">
+          <div class="block-head"><h3>总体评估</h3><span class="muted small">AI 基于面试表现生成</span></div>
+          <p>${R.overview}</p>
+          <div class="score-grid">
+            <div class="score-total"><b>${R.score}</b><small>综合评分 / 100</small></div>
+            ${scoreItems}
+          </div>
+        </div>
+        <div class="report-block card">
+          <div class="block-head">
+            <h3>胜任力评估</h3>
+            <div class="dim-actions">
+              <span class="muted small">双模型：硬技能 + 综合素养</span>
+              <button class="btn-ghost tiny">重置为默认维度</button>
+            </div>
+          </div>
+          <div class="dim-group">硬技能维度（${P.hardDims.length}项）</div>
+          ${hardAdd}
+          <div class="dim-grid">${P.hardDims.map(d => dimCard(d, 'hard')).join('')}</div>
+          <div class="dim-group">综合素养维度（${P.softDims.length}项）</div>
+          ${softAdd}
+          <div class="dim-grid">${P.softDims.map(d => dimCard(d, 'soft')).join('')}</div>
+          <p class="muted tiny" style="margin-top:10px;">说明：标注"未观测"的维度表示本轮 AI 面试未涉及该方面考察，建议在真人面试中补充；标注"待确认"的维度表示 AI 评估存在不确定性，需人工复核。</p>
+        </div>
+        <div class="report-block card">
+          <h3>岗位匹配分析</h3>
+          ${R.matchAnalysis.map(m => `<div class="match-item"><b>${m.item}</b> <span class="verdict good">${m.verdict}</span><p class="muted small">${m.evidence}</p></div>`).join('')}
+        </div>
+        <div class="report-block card">
+          <h3>风险与待关注项</h3>
+          ${R.risks.map(r => `<div class="risk-item"><b>${r.item}</b><p class="muted small">${r.detail}</p></div>`).join('')}
+        </div>
+        <div class="report-block card">
+          <h3>面试结论</h3>
+          <div class="conclusion-rows">
+            <div><b>综合结论</b><p>${R.conclusion}</p></div>
+            <div><b>录用建议</b><p>${R.recommendation}</p></div>
+            <div><b>发展建议</b><p>${R.development}</p></div>
+            <div><b>风险提示</b><p>${R.riskTip}</p></div>
+          </div>
+        </div>
+      </div>`
+  }
+
+  /* ---------- Tab2：下一轮面试官指引 ---------- */
+  function renderGuideTab(R) {
+    const G = R.nextRound
+    const guideDims = G.dimensions.map(d => `
+      <div class="guide-dim">
+        <h4>${d.title}</h4>
+        <p class="muted small">${d.desc}</p>
+        <ol>${d.questions.map(q => `<li>${q}</li>`).join('')}</ol>
+      </div>`).join('')
+    return `
+      <div class="report-body guide-body">
+        <div class="report-block card">
+          <h3>下一轮面试官指引</h3>
+          <p class="muted">${G.intro}</p>
+        </div>
+        <div class="guide-grid">${guideDims}</div>
+        <div class="report-block card">
+          <div class="guide-tip"><b>面试建议：</b>${G.tips}</div>
+        </div>
+      </div>`
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function bind() {
+    const root = P.root
+    /* 岗位切换 */
+    root.querySelectorAll('[data-job]').forEach(el => el.addEventListener('click', () => {
+      const job = M.jobs.find(j => j.id === el.dataset.job)
+      if (job) {
+        S.activeJob = job
+        const cands = M.getCandidatesByJob(job.id)
+        P.activeCand = cands[0]?.id || ''
+        render()
+      }
+    }))
+    /* 候选人切换 */
+    root.querySelectorAll('[data-cand]').forEach(el => el.addEventListener('click', () => {
+      P.activeCand = el.dataset.cand
+      render()
+    }))
+    /* Tab 切换 */
+    root.querySelectorAll('[data-tab]').forEach(el => el.addEventListener('click', () => {
+      P.activeTab = el.dataset.tab
+      render()
+    }))
+    /* 放大/缩小 */
+    root.querySelector('[data-expand]')?.addEventListener('click', () => {
+      P.fullscreen = !P.fullscreen
+      render()
+    })
+    /* 新增硬技能维度 */
+    root.querySelector('[data-add-hard]')?.addEventListener('click', () => {
+      const input = root.querySelector('[data-new-hard]')
+      const name = input?.value.trim()
+      if (name) {
+        P.hardDims.push({ name, verdict: '未观测', evidence: '新增维度，AI 面试未涉及该方面考察，建议在真人面试中补充评估。' })
+        render()
+      }
+    })
+    /* 新增综合素养维度 */
+    root.querySelector('[data-add-soft]')?.addEventListener('click', () => {
+      const input = root.querySelector('[data-new-soft]')
+      const name = input?.value.trim()
+      if (name) {
+        P.softDims.push({ name, verdict: '未观测', evidence: '新增维度，AI 面试未涉及该方面考察，建议在真人面试中补充评估。' })
+        render()
+      }
+    })
+    /* 删除维度 */
+    root.querySelectorAll('[data-del-dim]').forEach(el => el.addEventListener('click', () => {
+      const [type, name] = el.dataset.delDim.split('|')
+      if (type === 'hard') P.hardDims = P.hardDims.filter(d => d.name !== name)
+      else P.softDims = P.softDims.filter(d => d.name !== name)
+      render()
+    }))
   }
 
   P.mount = function (root) {
     P.root = root
-    P.view = 'list'
-    P.tab = 'report'
-    P.render()
+    render()
   }
 
   window.ComatePages = window.ComatePages || {}

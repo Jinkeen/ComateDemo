@@ -1,6 +1,6 @@
 /* ============================================================
  * Comate.AI 招聘方工作台 · 应用入口与路由
- * 导航（与林恩统一，5项）：
+ * 顶部导航（与林恩一致，5项）：
  *   岗位创建 / 简历筛选 / 候选人触达 / 面试日程 / 面试报告
  * 招聘方后半段（kiki）：
  *   候选人触达 recruiter/touch → 面试日程 recruiter/interview → 面试报告 recruiter/report
@@ -16,30 +16,24 @@
     ['面试日程', 'recruiter/interview'],
     ['面试报告', 'recruiter/report']
   ]
-  const candidateNav = [
-    ['项目经历', 'candidate/projects'],
-    ['电子名片', 'candidate/profile'],
-    ['AI 语音测评', 'candidate/assessment'],
-    ['测评结果', 'candidate/result']
-  ]
-  const titles = Object.fromEntries([...recruiterNav, ...candidateNav].map(([label, route]) => [route, label]))
+  const titles = Object.fromEntries(recruiterNav.map(([label, route]) => [route, label]))
 
-  /* 全局演示状态（跨页面共享） */
+  /* 全局演示状态 */
   window.ComateState = {
     activeJob: M.job,
-    selectedCandidates: [],          // 候选人触达：已勾选
-    aiInterviewEnabled: true,        // 是否安排 AI 面试
+    selectedCandidates: [],
+    aiInterviewEnabled: true,
     aiConfig: {
       direction: 'skill',
-      dimensions: ['技术深度', '项目经验', '问题解决能力'],
-      stacks: ['Java', 'Spring Boot', '微服务'],
+      dimensions: ['技术深度','项目经验','问题解决能力'],
+      stacks: ['Java','Spring Boot','微服务'],
       level: 'mid',
       count: 'c68',
       duration: 'd3040'
     },
-    inviteMode: 'email',             // email / sms
-    aiInvited: [],                   // 已发送 AI 面试邀约的候选人 id
-    reportCandidate: 'zhouning'      // 面试报告当前查看的候选人
+    inviteMode: 'email',
+    aiInvited: [],
+    reportCandidate: 'zhouning'
   }
 
   function go(route) { location.hash = route }
@@ -68,24 +62,31 @@
       </main>`
   }
 
-  /* ---------- 工作台布局 ---------- */
+  /* ---------- 顶部导航 + 内容区（与林恩一致） ---------- */
   function workspace(route) {
-    const role = route.startsWith('recruiter') ? 'recruiter' : 'candidate'
-    const nav = role === 'recruiter' ? recruiterNav : candidateNav
-    const title = titles[route] || nav[0][0]
+    const navHtml = recruiterNav.map(([label, target]) =>
+      `<a href="#${target}" class="topnav-item ${target === route ? 'active' : ''}">${label}</a>`
+    ).join('')
     app.innerHTML = `
-      <div class="shell">
-        <aside class="sidebar">
-          <div class="brand">Comate AI</div>
-          <div class="role-label">${role === 'recruiter' ? '招聘工作台' : '候选人空间'}</div>
-          <nav>${nav.map(([label, target]) => `<a href="#${target}" class="${target === route ? 'active' : ''}">${label}</a>`).join('')}</nav>
-          <button class="secondary" data-route="">切换身份</button>
-        </aside>
-        <main class="content" id="page-root">
-          <div id="page-body"></div>
-        </main>
+      <div class="app-shell">
+        <header class="topnav">
+          <div class="topnav-left">
+            <div class="logo-ca">CA</div>
+            <span class="logo-text">Comate.AI</span>
+          </div>
+          <nav class="topnav-center">${navHtml}</nav>
+          <div class="topnav-right">
+            <a href="#" class="topnav-link" data-route="">返回 Demo 首页</a>
+            <span class="topnav-icon" title="应用">▦</span>
+            <span class="topnav-icon" title="服务">服务 ▾</span>
+            <span class="topnav-icon" title="帮助">?</span>
+            <span class="topnav-icon bell" title="通知">🔔<i class="dot"></i></span>
+            <span class="topnav-avatar" title="我的">招</span>
+          </div>
+        </header>
+        <main class="page-content" id="page-root"></main>
       </div>`
-    pageContent(route, document.getElementById('page-body'))
+    pageContent(route, document.getElementById('page-root'))
   }
 
   /* ---------- 页面分发 ---------- */
@@ -94,18 +95,12 @@
     if (route === 'recruiter/touch') return P.touch && P.touch.mount(root)
     if (route === 'recruiter/interview') return P.interview && P.interview.mount(root)
     if (route === 'recruiter/report') return P.report && P.report.mount(root)
-    if (route === 'recruiter/candidates' && P.candidates) return P.candidates.mount(root)
-    if (route === 'recruiter/screening' && P.screening) return P.screening.mount(root)
-    /* 林恩模块占位（待其分支合并） */
+    /* 林恩模块占位 */
     if (route === 'recruiter/screening') {
-      root.innerHTML = `<section class="card"><h2>Agent 协作进度</h2>${M.agentEvents.map(event => `<div class="event"><div><strong>${event.agent}</strong><p>${event.action}</p></div><span class="badge">${event.status}</span></div>`).join('')}</section>`
+      root.innerHTML = `<section class="card" style="max-width:800px;margin:40px auto;"><h2>Agent 协作进度</h2>${M.agentEvents.map(event => `<div class="event"><div><strong>${event.agent}</strong><p>${event.action}</p></div><span class="badge">${event.status}</span></div>`).join('')}</section>`
       return
     }
-    if (route === 'recruiter/candidates') {
-      root.innerHTML = `<section class="card"><h2>推荐候选人</h2><div class="candidate-list">${M.candidates.map(item => `<article class="candidate"><div><strong>${item.name}</strong><p>${item.title}</p><div>${item.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div></div><div class="score">${item.score}<small>匹配分</small></div></article>`).join('')}</div></section>`
-      return
-    }
-    root.innerHTML = `<section class="card empty"><h2>模块开发入口</h2><p>公共页面、导航、样式与 Mock 数据已经接好，负责成员可在此继续补充演示内容。</p><button>开始体验</button></section>`
+    root.innerHTML = `<section class="card empty" style="max-width:600px;margin:80px auto;"><h2>模块开发入口</h2><p>公共页面、导航、样式与 Mock 数据已经接好，负责成员可在此继续补充演示内容。</p><button class="btn-primary">开始体验</button></section>`
   }
 
   function render() {
