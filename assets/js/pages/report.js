@@ -44,7 +44,9 @@
       </div>`
 
     const fsClass = P.fullscreen ? 'report-fullscreen' : ''
-    const expandBtn = `<button class="report-expand-btn" data-expand>${P.fullscreen ? '↙ 缩小' : '↗ 放大'}</button>`
+    const expandIcon = P.fullscreen
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>'
 
     P.root.innerHTML = `
       <div class="report-layout ${fsClass}">
@@ -57,8 +59,7 @@
           <div class="list-scroll">${candidates.map(candCard).join('')}</div>
         </aside>
         <section class="report-content-col">
-          ${expandBtn}
-          ${cand ? renderReport(cand) : renderEmpty()}
+          ${cand ? renderReport(cand, expandIcon) : renderEmpty()}
         </section>
       </div>`
     bind()
@@ -69,7 +70,7 @@
   }
 
   /* ---------- 报告内容 ---------- */
-  function renderReport(cand) {
+  function renderReport(cand, expandIcon) {
     const R = M.report
     const tabBtn = (id, label) => `<button class="rtab ${P.activeTab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`
     return `
@@ -81,7 +82,7 @@
           </div>
           <div class="report-actions">
             <button class="btn-ghost">导出 PDF</button>
-            <button class="btn-ghost">分享</button>
+            <button class="btn-ghost report-expand-btn-inline" data-expand title="${P.fullscreen ? '缩小' : '放大'}">${expandIcon}</button>
           </div>
         </div>
         <div class="report-cand-head">

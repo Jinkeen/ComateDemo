@@ -524,14 +524,15 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
   background: #fff; border-radius: var(--radius); border: 1px solid var(--border); text-align: center;
 }
 .report-empty h2 { margin-bottom: 8px; }
-/* 放大按钮 */
-.report-expand-btn {
-  position: absolute; top: 12px; right: 12px; z-index: 10;
-  background: #fff; border: 1px solid var(--border); border-radius: 8px;
-  padding: 6px 12px; font-size: 12px; cursor: pointer; color: var(--muted);
-  display: flex; align-items: center; gap: 4px;
+/* 放大/缩小按钮（内联在报告头部，与导出PDF并排） */
+.report-expand-btn-inline {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  padding: 9px 0 !important;
 }
-.report-expand-btn:hover { border-color: var(--primary); color: var(--primary); }
+.report-expand-btn-inline svg { display: block; }
 /* 全屏模式 */
 .report-fullscreen .report-job-col,
 .report-fullscreen .report-cand-col { display: none; }

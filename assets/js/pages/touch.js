@@ -11,6 +11,7 @@
   const P = {
     view: 'select',
     selected: [],
+    inviteSelected: new Set(),
     dialogStep: 0,
     dialogDone: false,
     phoneLive: false,
@@ -79,12 +80,12 @@
             <h2>配置面试流程</h2>
             <p class="muted">已选择 <b>${P.selected.length}</b> 位候选人，请选择后续面试流程</p>
             <div class="flow-options">
-              <div class="flow-opt flow-opt-active" data-flow="ai">
+              <div class="flow-opt ${S.aiInterviewEnabled ? 'flow-opt-active' : ''}" data-flow="ai">
                 <span class="flow-opt-tag">推荐</span>
                 <h3>安排 AI 面试</h3>
                 <p class="muted">在真人面试之前，先由 AI 通过电话完成一次面试初筛，生成评估报告与真人面试官指引</p>
               </div>
-              <div class="flow-opt" data-flow="human">
+              <div class="flow-opt ${!S.aiInterviewEnabled ? 'flow-opt-active' : ''}" data-flow="human">
                 <h3>直接进入真人面试</h3>
                 <p class="muted">跳过 AI 面试，直接为候选人安排真人面试日程</p>
               </div>
@@ -206,12 +207,11 @@
 
     /* ---------- 视图E：发送 AI 面试邀约（候选人可勾选，无右侧空白） ---------- */
     invite() {
-      const sel = new Set(P.selected)
       const invited = new Set(S.aiInvited)
       const candidates = P.selected.map(id => M.getCandidate(id)).filter(Boolean)
       const candRow = c => `
-        <div class="cand-row ${invited.has(c.id) ? 'checked' : ''}" data-cand-invite="${c.id}">
-          <span class="check-box">${invited.has(c.id) || sel.has(c.id) ? '✓' : ''}</span>
+        <div class="cand-row ${P.inviteSelected.has(c.id) ? 'checked' : ''}" data-cand-invite="${c.id}">
+          <span class="check-box">${P.inviteSelected.has(c.id) ? '✓' : ''}</span>
           <div class="cand-row-main">
             <div class="cand-row-head"><strong>${c.name}</strong><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></div>
             <p class="muted">${c.title} @ ${c.company} · ${c.exp} · ${c.location}</p>
@@ -233,7 +233,7 @@
                 <button class="chip ${S.inviteMode === 'sms' ? 'on' : ''}" data-mode="sms">短信</button>
               </div>
             </div>
-            <p class="muted">已选择 <b>${P.selected.length}</b> 位候选人，可点击勾选/取消</p>
+            <p class="muted">共 <b>${P.selected.length}</b> 位候选人，已勾选 <b>${P.inviteSelected.size}</b> 人（点击卡片可勾选/取消）</p>
             <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;">
               ${candidates.map(candRow).join('')}
             </div>
@@ -252,8 +252,9 @@
               <p class="muted small">候选人需在截止时间前完成 AI 面试</p>
             </div>
             <div class="touch-footer-bar" style="margin-top:16px;">
+              <span class="muted">已勾选 ${P.inviteSelected.size} 人</span>
               <button class="btn-ghost" data-back="confirm">返回</button>
-              <button class="btn-primary btn-send" data-send>批量发送 AI 面试邀约（${P.selected.length} 人）</button>
+              <button class="btn-primary btn-send" data-send ${P.inviteSelected.size ? '' : 'disabled'}>批量发送 AI 面试邀约（${P.inviteSelected.size} 人）</button>
             </div>
           </div>
         </div>`
@@ -345,12 +346,11 @@
       else P.selected.push(id)
       P.render()
     }))
-    /* 邀约页候选人勾选 */
+    /* 邀约页候选人勾选（独立状态，不影响列表显示） */
     root.querySelectorAll('[data-cand-invite]').forEach(el => el.addEventListener('click', () => {
       const id = el.dataset.candInvite
-      const i = P.selected.indexOf(id)
-      if (i >= 0) P.selected.splice(i, 1)
-      else P.selected.push(id)
+      if (P.inviteSelected.has(id)) P.inviteSelected.delete(id)
+      else P.inviteSelected.add(id)
       P.render()
     }))
     /* 下一步 */
@@ -380,7 +380,7 @@
       const n = el.dataset.next
       if (n === 'flow') { P.view = 'flow' }
       if (n === 'confirm') { P.view = 'confirm'; P.dialogStep = 0 }
-      if (n === 'invite') { P.view = 'invite' }
+      if (n === 'invite') { P.view = 'invite'; P.inviteSelected = new Set(P.selected) }
       if (n === 'interview') { location.hash = 'recruiter/interview'; return }
       P.render()
     }))
@@ -400,7 +400,8 @@
     root.querySelectorAll('[data-mode]').forEach(el => el.addEventListener('click', () => { S.inviteMode = el.dataset.mode; P.render() }))
     /* 发送 */
     root.querySelector('[data-send]')?.addEventListener('click', () => {
-      P.selected.forEach(id => {
+      if (!P.inviteSelected.size) return
+      P.inviteSelected.forEach(id => {
         const c = M.getCandidate(id)
         if (c) c.aiInterview.status = 'invited'
         if (!S.aiInvited.includes(id)) S.aiInvited.push(id)
