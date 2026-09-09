@@ -765,6 +765,62 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 }
 .depth-preview b { color: var(--primary); }
 
+/* ---------- 候选人头像 ---------- */
+.cand-avatar {
+  width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+  flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(32,34,53,.12);
+}
+.cand-avatar.sm { width: 36px; height: 36px; }
+.cand-avatar.lg { width: 56px; height: 56px; }
+
+/* ---------- flow-line 放大 + 深蓝选中（林恩风格） ---------- */
+.flow-line { gap: 12px; margin-bottom: 20px; font-size: 14px; }
+.flow-line .node {
+  padding: 10px 22px; border-radius: 10px; font-size: 14px; font-weight: 600;
+}
+.flow-line .node.current {
+  background: #1a1d2e; color: #fff; border-color: #1a1d2e;
+  box-shadow: 0 4px 12px rgba(26,29,46,.25);
+}
+.flow-line .arrow { font-size: 16px; color: #b0b3c8; }
+
+/* ---------- 邀约页只读候选人展示 ---------- */
+.invite-cand-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px; background: #fafafe; border-radius: 12px;
+  border: 1px solid var(--border); margin-bottom: 16px;
+}
+.invite-cand-bar .label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.invite-cand-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: #fff; border: 1px solid var(--border); border-radius: 999px;
+  padding: 4px 14px 4px 4px; font-size: 13px; font-weight: 600;
+}
+.invite-cand-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+
+/* ---------- 面试考察重点区域（真人面试邀约页） ---------- */
+.focus-area {
+  background: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%);
+  border: 1px solid #e0e0f0; border-radius: 14px; padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.focus-area-head {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.focus-area-head .icon { font-size: 18px; }
+.focus-area-head h4 { font-size: 14px; font-weight: 700; color: #1a1d2e; margin: 0; }
+.focus-area-head .note { font-size: 12px; color: var(--muted); margin-left: auto; }
+.focus-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.focus-tag-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff; border: 1px solid #d8d8ef; border-radius: 8px;
+  padding: 6px 12px; font-size: 12px; font-weight: 600; color: #3a3d5e;
+}
+.focus-tag-item .dot { width: 6px; height: 6px; border-radius: 50%; }
+.focus-tag-item.ai .dot { background: #4f8cff; }
+.focus-tag-item.human .dot { background: #f59e0b; }
+.focus-tag-item.both .dot { background: var(--primary); }
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 1080px) {
   .topnav-center { display: none; }

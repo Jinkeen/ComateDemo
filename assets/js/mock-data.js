@@ -354,3 +354,8 @@ window.COMATE_MOCK = {
     { agent: '人才评估 Agent', action: '已分析 12 份候选人简历', status: '已完成' }
   ]
 }
+
+/* 批量给候选人加头像（pravatar 真人头像库，70个循环） */
+ComateMock.candidates.forEach(function(c, i) {
+  c.avatar = 'https://i.pravatar.cc/150?img=' + ((i % 70) + 1)
+})

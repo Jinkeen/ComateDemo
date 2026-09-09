@@ -44,6 +44,7 @@
       return `
       <div class="list-card ${c.id === P.activeCand ? 'selected' : ''}" data-cand="${c.id}">
         <div class="list-card-row">
+          <img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}">
           <div class="list-card-main">
             <strong>${c.name}</strong>
             <span class="muted">${c.title}</span>

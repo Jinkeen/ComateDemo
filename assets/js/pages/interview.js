@@ -39,7 +39,7 @@
       }
       const row = c => `
         <div class="sched-row" data-cand="${c.id}">
-          <div class="sched-name"><b>${c.name}</b><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></div>
+          <div class="sched-name"><img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}"><b>${c.name}</b><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></div>
           <div class="sched-info"><p>${c.title} @ ${c.company}</p><span class="muted">${c.exp} · ${c.location}</span></div>
           <div class="sched-ai">${aiTag(c)}<span class="muted tiny">${c.aiInterview.at || '—'}</span></div>
           <div class="sched-score"><b>${c.score}%</b><small>匹配度</small></div>
@@ -83,6 +83,7 @@
       const candRow = c => `
         <div class="invite3-row ${c.id === P.activeCand ? 'active' : ''}" data-cand="${c.id}">
           <div class="list-card-row">
+            <img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}">
             <div class="list-card-main"><strong>${c.name}</strong><span class="muted">${c.title}</span></div>
             <div class="list-card-score"><b>${c.score}%</b></div>
           </div>
@@ -115,6 +116,25 @@
                 <div class="tag-row">${cand.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
               </div>
               <div class="match-ring"><b>${cand.score}%</b><small>匹配度</small></div>
+            </div>
+            <!-- 面试考察重点（从AI面试配置继承，只读展示，作为面试官提纲） -->
+            <div class="focus-area">
+              <div class="focus-area-head">
+                <span class="icon">🎯</span>
+                <h4>面试考察重点</h4>
+                <span class="note">从岗位画像与 AI 面试配置继承，供面试官参考</span>
+              </div>
+              <div class="focus-tags">
+                <span class="focus-tag-item both"><span class="dot"></span>产品规划与落地能力</span>
+                <span class="focus-tag-item ai"><span class="dot"></span>用户洞察与需求分析</span>
+                <span class="focus-tag-item ai"><span class="dot"></span>数据分析与驱动决策</span>
+                <span class="focus-tag-item both"><span class="dot"></span>AI技术理解与应用思维</span>
+                <span class="focus-tag-item ai"><span class="dot"></span>责任心与可靠性</span>
+                <span class="focus-tag-item ai"><span class="dot"></span>协作与沟通</span>
+                <span class="focus-tag-item ai"><span class="dot"></span>主动性与自驱力</span>
+                <span class="focus-tag-item ai"><span class="dot"></span>学习与适应能力</span>
+                <span class="focus-tag-item human"><span class="dot"></span>价值观契合</span>
+              </div>
             </div>
             <div class="step3-item">
               <div class="step3-num">1</div>
