@@ -764,15 +764,13 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 }
 .depth-preview b { color: var(--primary); }
 
-/* ---------- 候选人头像（本地生成：首字+背景色） ---------- */
+/* ---------- 候选人头像（真实图片） ---------- */
 .cand-avatar {
-  width: 44px; height: 44px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  color: #fff; font-weight: 700; font-size: 17px;
+  width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
   flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(32,34,53,.15);
 }
-.cand-avatar.sm { width: 36px; height: 36px; font-size: 14px; }
-.cand-avatar.lg { width: 56px; height: 56px; font-size: 22px; }
+.cand-avatar.sm { width: 36px; height: 36px; }
+.cand-avatar.lg { width: 56px; height: 56px; }
 
 /* ---------- flow-line 放大 + 深蓝选中（林恩风格） ---------- */
 .flow-line { gap: 12px; margin-bottom: 20px; font-size: 14px; }

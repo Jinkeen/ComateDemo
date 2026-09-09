@@ -63,7 +63,7 @@
       const candCard = (c) => `
         <div class="cand-row ${sel.has(c.id) ? 'checked' : ''}" data-cand="${c.id}">
           <span class="check-box">${sel.has(c.id) ? '✓' : ''}</span>
-          <div class="cand-avatar" style="background:${c.avatarColor}">${c.avatarInitial}</div>
+          <img class="cand-avatar" src="${c.avatar}" alt="${c.name}">
           <div class="cand-row-main">
             <div class="cand-row-head">
               <strong>${c.name}</strong>
@@ -198,7 +198,7 @@
       /* 候选人只读展示：头像+姓名+信息，不可勾选 */
       const candChip = c => `
         <div class="invite-cand-chip">
-          <span class="cand-avatar sm" style="background:${c.avatarColor};width:28px;height:28px;font-size:12px;">${c.avatarInitial}</span>
+          <img src="${c.avatar}" alt="${c.name}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;">
           <span>${c.name}</span>
           <span class="muted" style="font-weight:400;font-size:11px;">${c.score}%</span>
         </div>`
