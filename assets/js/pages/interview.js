@@ -13,6 +13,7 @@
     selectedRound: 'r1',
     selectedSlot: null,
     contactMethods: ['email', 'sms'], /* 默认邮件+短信 */
+    interviewTab: 'human', /* 面试日程tab：真人面试/AI面试 */
     root: null
   }
 
@@ -37,27 +38,34 @@
 
       const pendingCount = pendingByJob.reduce((sum, g) => sum + g.cands.length, 0)
 
-      /* 左栏：待邀约候选人卡片 */
-      const pendingCandRow = c => `
-        <div class="pending-cand-row">
-          <img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}">
-          <div class="pending-cand-info">
-            <b>${c.name}</b>
-            <span class="muted tiny">${c.title} · ${c.score}%</span>
-          </div>
-          <button class="btn-mini" data-invite="${c.id}" data-job="${M.jobs.find(j => j.candidateIds.includes(c.id))?.id}">发起邀约</button>
-        </div>`
-
-      const pendingJobGroup = g => `
+      /* 左栏：待邀约候选人（突出岗位层级） */
+      const pendingJobGroup = g => {
+        const pendingCandRow = c => `
+          <div class="pending-cand-row">
+            <img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}">
+            <div class="pending-cand-info">
+              <b>${c.name}</b>
+              <span class="muted tiny">${c.title} · ${c.score}%</span>
+            </div>
+            <button class="btn-mini" data-invite="${c.id}" data-job="${g.job.id}">发起邀约</button>
+          </div>`
+        return `
         <div class="pending-job-group">
-          <div class="pending-job-title">
-            <strong>${g.job.title}</strong>
-            <span class="muted tiny">${g.cands.length}人待邀约</span>
+          <div class="pending-job-card">
+            <div class="pending-job-card-main">
+              <strong>${g.job.title}</strong>
+              <span class="pending-job-dept">${g.job.dept} · ${g.job.city}</span>
+            </div>
+            <div class="pending-job-count">
+              <b>${g.cands.length}</b>
+              <small>待邀约</small>
+            </div>
           </div>
           <div class="pending-cand-list">${g.cands.map(pendingCandRow).join('')}</div>
         </div>`
+      }
 
-      /* 右栏：已安排面试卡片 */
+      /* 右栏：已安排面试卡片（信息层级：时间>候选人+面试官>标签） */
       const statusLabel = s => {
         if (s.status === 'confirmed') return '<span class="status-tag confirmed">已确认</span>'
         if (s.status === 'pending') return '<span class="status-tag pending">待确认</span>'
@@ -67,24 +75,40 @@
         ? '<span class="type-tag ai">AI面试</span>'
         : '<span class="type-tag human">真人面试</span>'
 
+      /* 计算结束时间 */
+      const endTime = (start, dur) => {
+        const [h, m] = start.split(':').map(Number)
+        const mins = h * 60 + m + parseInt(dur)
+        return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0')
+      }
+
       const interviewCard = s => {
         const cand = M.getCandidate(s.candidateId)
         const job = M.jobs.find(j => j.id === s.jobId)
+        const end = endTime(s.time, s.duration)
         return `
         <div class="interview-card" data-interview="${s.id}">
-          <div class="interview-time">
-            <b>${s.time}</b>
-            <span class="muted tiny">${s.duration}</span>
+          <div class="interview-time-col">
+            <b class="interview-start">${s.time}</b>
+            <span class="interview-end">${end}</span>
+            <span class="interview-dur">${s.duration}</span>
           </div>
-          <div class="interview-main">
-            <div class="interview-cand">
+          <div class="interview-main-col">
+            <div class="interview-cand-row">
               <img class="cand-avatar sm" src="${cand?.avatar || ''}" alt="${cand?.name || ''}">
-              <div>
+              <div class="interview-cand-info">
                 <b>${cand?.name || '未知'}</b>
-                <span class="muted tiny">${job?.title || ''} · ${s.interviewer}</span>
+                <span class="muted tiny">应聘：${job?.title || ''}</span>
               </div>
+              <button class="icon-btn view-detail" data-cand-detail="${s.candidateId}" title="查看候选人详情">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
             </div>
-            <div class="interview-meta">
+            <div class="interview-interviewer">
+              <span class="interviewer-label">面试官</span>
+              <span class="interviewer-name">${s.interviewer}</span>
+            </div>
+            <div class="interview-meta-row">
               ${typeLabel(s)}
               <span class="muted tiny">${s.format}</span>
               ${statusLabel(s)}
@@ -102,6 +126,12 @@
             <div class="interview-list">${filtered.map(interviewCard).join('')}</div>
           </div>`
       }
+
+      /* tab切换：真人面试/AI面试 */
+      const activeTab = P.interviewTab || 'human'
+      const filteredScheduled = activeTab === 'human'
+        ? scheduled.filter(s => s.type === '真人')
+        : scheduled.filter(s => s.type === 'AI')
 
       return `
         <div class="dash-head">
@@ -141,42 +171,66 @@
           </aside>
           <section class="dash-right">
             <div class="dash-col-head">
-              <h3>近期面试安排</h3>
-              <span class="muted tiny">共${scheduled.length}场</span>
+              <div class="tab-group">
+                <button class="tab-btn ${activeTab === 'human' ? 'active' : ''}" data-tab="human">真人面试</button>
+                <button class="tab-btn ${activeTab === 'ai' ? 'active' : ''}" data-tab="ai">AI面试</button>
+              </div>
+              <span class="muted tiny">共${filteredScheduled.length}场</span>
             </div>
             <div class="dash-scroll">
-              ${groupByDate(scheduled, '今天')}
-              ${groupByDate(scheduled, '明天')}
-              ${groupByDate(scheduled, '周四')}
-              ${groupByDate(scheduled, '周五')}
-              ${groupByDate(scheduled, '下周一')}
-              ${groupByDate(scheduled, '下周二')}
-              ${scheduled.length === 0 ? '<div class="empty-state">暂无已安排的面试</div>' : ''}
+              ${activeTab === 'ai' ? '<div class="ai-tab-tip">AI面试由系统自动进行，无需手动安排时间</div>' : ''}
+              ${groupByDate(filteredScheduled, '今天')}
+              ${groupByDate(filteredScheduled, '明天')}
+              ${groupByDate(filteredScheduled, '周四')}
+              ${groupByDate(filteredScheduled, '周五')}
+              ${groupByDate(filteredScheduled, '下周一')}
+              ${groupByDate(filteredScheduled, '下周二')}
+              ${filteredScheduled.length === 0 ? '<div class="empty-state">暂无已安排的面试</div>' : ''}
             </div>
           </section>
         </div>`
     },
 
-    /* ---------- 视图B：邀约交互（三栏） ---------- */
+    /* ---------- 视图B：邀约配置（两栏：左侧待邀约列表 + 右侧配置，像拉开抽屉） ---------- */
     invite() {
       const jobId = S.activeJob.id
       const candidates = M.getCandidatesByJob(jobId)
       const cand = M.getCandidate(P.activeCand) || candidates[0]
-      const jobCard = job => `
-        <div class="list-card ${job.id === jobId ? 'selected' : ''}" data-job="${job.id}">
-          <div class="list-card-row">
-            <div class="list-card-main"><strong>${job.title}</strong><span class="muted">${job.dept}·${job.city}</span></div>
-            <div class="list-card-num">${job.candidateIds.length}<small>候选人</small></div>
+
+      /* 待邀约候选人（和首页一致的逻辑） */
+      const scheduled = M.scheduledInterviews || []
+      const scheduledCandIds = new Set(scheduled.map(s => s.candidateId))
+      const pendingByJob = M.jobs.map(job => {
+        const cands = M.getCandidatesByJob(job.id)
+          .filter(c => !scheduledCandIds.has(c.id) && c.aiInterview.status !== 'completed')
+          .sort((a, b) => b.score - a.score)
+        return { job, cands }
+      }).filter(g => g.cands.length > 0)
+
+      /* 左侧待邀约候选人（和首页一致的样式） */
+      const pendingCandRow = (job, c) => `
+        <div class="pending-cand-row ${c.id === P.activeCand ? 'active' : ''}" data-cand-switch="${c.id}" data-job-switch="${job.id}">
+          <img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}">
+          <div class="pending-cand-info">
+            <b>${c.name}</b>
+            <span class="muted tiny">${c.title} · ${c.score}%</span>
           </div>
         </div>`
-      const candRow = c => `
-        <div class="invite3-row ${c.id === P.activeCand ? 'active' : ''}" data-cand="${c.id}">
-          <div class="list-card-row">
-            <img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}">
-            <div class="list-card-main"><strong>${c.name}</strong><span class="muted">${c.title}</span></div>
-            <div class="list-card-score"><b>${c.score}%</b></div>
+      const pendingJobGroup = g => `
+        <div class="pending-job-group">
+          <div class="pending-job-card">
+            <div class="pending-job-card-main">
+              <strong>${g.job.title}</strong>
+              <span class="pending-job-dept">${g.job.dept} · ${g.job.city}</span>
+            </div>
+            <div class="pending-job-count">
+              <b>${g.cands.length}</b>
+              <small>待邀约</small>
+            </div>
           </div>
+          <div class="pending-cand-list">${g.cands.map(c => pendingCandRow(g.job, c)).join('')}</div>
         </div>`
+
       const roundCard = r => `
         <div class="round-card ${P.selectedRound === r.id ? 'active' : ''}" data-round="${r.id}">
           <b>${r.name}</b><span class="muted">${r.dur} · ${r.desc}</span>
@@ -184,20 +238,17 @@
       const slotBtn = (date, time) => `
         <button class="chip ${P.selectedSlot === date + ' ' + time ? 'on' : ''}" data-slot="${date} ${time}">${date} ${time}</button>`
       return `
-        <div class="invite3-layout">
-          <aside class="sched-left">
-            <div class="list-head"><h3>岗位列表</h3></div>
-            <div class="list-scroll">${M.jobs.map(jobCard).join('')}</div>
-          </aside>
-          <aside class="invite3-mid">
-            <div class="invite3-mid-head">
-              <button class="chip on">全部</button>
-              <button class="chip">待邀约</button>
-              <button class="chip">已邀约</button>
+        <div class="invite-drawer-layout">
+          <aside class="invite-drawer-left">
+            <div class="dash-col-head">
+              <h3>待邀约候选人</h3>
+              <button class="btn-ghost tiny" data-back-to-list>← 返回日程</button>
             </div>
-            ${candidates.map(candRow).join('')}
+            <div class="dash-scroll">
+              ${pendingByJob.length > 0 ? pendingByJob.map(pendingJobGroup).join('') : '<div class="empty-state">暂无待邀约候选人</div>'}
+            </div>
           </aside>
-          <section class="invite3-main">
+          <section class="invite-drawer-main">
             <div class="cand-summary">
               <div>
                 <h2>${cand.name} <span class="prio prio-${cand.priority === '强匹配' ? 'high' : cand.priority === '较匹配' ? 'mid' : 'low'}">${cand.priority}</span></h2>
@@ -407,10 +458,62 @@
       P.view = 'invite'
       P.render()
     }))
+    /* tab切换：真人面试/AI面试 */
+    root.querySelectorAll('[data-tab]').forEach(el => el.addEventListener('click', () => {
+      P.interviewTab = el.dataset.tab
+      P.render()
+    }))
+    /* 查看候选人详情 */
+    root.querySelectorAll('[data-cand-detail]').forEach(el => el.addEventListener('click', (e) => {
+      e.stopPropagation()
+      const cand = M.getCandidate(el.dataset.candDetail)
+      if (cand) {
+        /* 简单弹窗显示候选人信息 */
+        const modal = document.createElement('div')
+        modal.className = 'modal-overlay'
+        modal.innerHTML = `
+          <div class="modal-content" style="max-width:500px;">
+            <div class="modal-head">
+              <h3>候选人详情</h3>
+              <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+              <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px;">
+                <img class="cand-avatar lg" src="${cand.avatar}" alt="${cand.name}">
+                <div>
+                  <h3 style="margin:0;">${cand.name} <span class="prio prio-${cand.priority === '强匹配' ? 'high' : cand.priority === '较匹配' ? 'mid' : 'low'}">${cand.priority}</span></h3>
+                  <p class="muted" style="margin:4px 0 0;">${cand.title} @ ${cand.company}</p>
+                </div>
+                <div class="match-ring" style="margin-left:auto;"><b>${cand.score}%</b><small>匹配度</small></div>
+              </div>
+              <p style="margin:8px 0;"><b>工作经验：</b>${cand.exp} · ${cand.location}</p>
+              <p style="margin:8px 0;"><b>教育背景：</b>${cand.edu} · ${cand.age}</p>
+              <p style="margin:8px 0;"><b>个人简介：</b>${cand.summary}</p>
+              <p style="margin:8px 0 4px;"><b>技能标签：</b></p>
+              <div class="tag-row">${cand.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+            </div>
+          </div>`
+        document.body.appendChild(modal)
+        modal.querySelector('.modal-close').addEventListener('click', () => modal.remove())
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove() })
+      }
+    }))
     /* 候选人点击 → 邀约 */
     root.querySelectorAll('.sched-row').forEach(el => el.addEventListener('click', () => {
       P.activeCand = el.dataset.cand
       P.view = 'invite'
+      P.render()
+    }))
+    /* 邀约页左侧候选人切换 */
+    root.querySelectorAll('[data-cand-switch]').forEach(el => el.addEventListener('click', () => {
+      P.activeCand = el.dataset.candSwitch
+      const job = M.jobs.find(j => j.id === el.dataset.jobSwitch)
+      if (job) S.activeJob = job
+      P.render()
+    }))
+    /* 返回日程列表 */
+    root.querySelectorAll('[data-back-to-list]').forEach(el => el.addEventListener('click', () => {
+      P.view = 'list'
       P.render()
     }))
     /* 邀约页候选人切换 */
