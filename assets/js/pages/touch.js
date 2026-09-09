@@ -1,7 +1,7 @@
 /* ============================================================
- * 候选人触达 + AI 面试模块（kiki）
- * 视图流：select（选择候选人）→ flow（是否AI面试）→ config（AI面试设置）
- *        → confirm（对话确认考察要点）→ invite（发送邀约）→ phone（电话面试预览）
+ * 候选人触达 + AI 面试模块（kiki）· 第三轮优化
+ * 视图流：select（选择候选人）→ flow（是否AI面试）→ config（AI面试设置·简化版）
+ *        → invite（发送邀约）→ phone（电话面试预览）
  * 布局：左侧岗位列表（黑色选中卡片，与林恩一致）+ 右侧候选人列表 + 底部固定操作栏
  * ============================================================ */
 (function () {
@@ -12,19 +12,43 @@
     view: 'select',
     selected: [],
     inviteSelected: new Set(),
-    dialogStep: 0,
-    dialogDone: false,
     phoneLive: false,
     phoneSeconds: 0,
     phoneTimer: null,
-    root: null
+    root: null,
+    /* AI面试设置：胜任力默认全选 */
+    compSelected: {
+      hard: ['产品规划与落地能力','用户洞察与需求分析','数据分析与驱动决策','AI技术理解与应用思维'],
+      soft: ['责任心与可靠性','协作与沟通','主动性与自驱力','学习与适应能力','价值观契合']
+    },
+    depth: 'standard' /* quick / standard / deep */
   }
 
+  /* 胜任力模型（含AI分工标签） */
+  const COMPETENCY = {
+    hard: [
+      { name: '产品规划与落地能力', desc: '从0到1的产品规划、PRD撰写与项目推进', focus: 'both' },
+      { name: '用户洞察与需求分析', desc: '用户研究方法、需求挖掘与优先级判断', focus: 'ai' },
+      { name: '数据分析与驱动决策', desc: '数据指标体系搭建、分析方法与数据驱动', focus: 'ai' },
+      { name: 'AI技术理解与应用思维', desc: '对AI技术的理解与产品化应用思维', focus: 'both' }
+    ],
+    soft: [
+      { name: '责任心与可靠性', desc: '交付承诺兑现度、工作态度与可靠性', focus: 'ai' },
+      { name: '协作与沟通', desc: '跨团队协作、沟通表达与冲突解决', focus: 'ai' },
+      { name: '主动性与自驱力', desc: '主动承担、自我驱动与目标感', focus: 'ai' },
+      { name: '学习与适应能力', desc: '持续学习、适应变化与快速上手', focus: 'ai' },
+      { name: '价值观契合', desc: '与公司文化、价值观的匹配程度', focus: 'human' }
+    ]
+  }
+
+  const FOCUS_LABEL = { ai: 'AI重点考察', human: '人工重点考察', both: 'AI+人工共同' }
+
   const els = {
-    /* ---------- 视图A：选择候选人（左侧岗位 + 右侧候选人 + 底部固定） ---------- */
+    /* ---------- 视图A：选择候选人（排序+详情按钮） ---------- */
     select() {
       const jobId = S.activeJob.id
-      const candidates = M.getCandidatesByJob(jobId)
+      /* 按匹配度降序排序 */
+      const candidates = M.getCandidatesByJob(jobId).sort((a, b) => b.score - a.score)
       const sel = new Set(P.selected)
       const jobCard = (job) => `
         <div class="list-card ${job.id === jobId ? 'selected' : ''}" data-job="${job.id}">
@@ -39,6 +63,7 @@
       const candCard = (c) => `
         <div class="cand-row ${sel.has(c.id) ? 'checked' : ''}" data-cand="${c.id}">
           <span class="check-box">${sel.has(c.id) ? '✓' : ''}</span>
+          <span class="cand-detail-btn" data-detail="${c.id}">详情</span>
           <div class="cand-row-main">
             <div class="cand-row-head"><strong>${c.name}</strong><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></div>
             <p class="muted">${c.title} @ ${c.company}</p>
@@ -97,115 +122,69 @@
         </div>`
     },
 
-    /* ---------- 视图C：AI 面试设置 ---------- */
+    /* ---------- 视图C：AI 面试设置（简化版） ---------- */
     config() {
-      const cfg = S.aiConfig
-      const dir = M.aiInterviewConfig.directions
-      const sk = M.aiInterviewConfig.skill
-      const dimBtn = d => `<button class="chip ${cfg.dimensions.includes(d) ? 'on' : ''}" data-dim="${d}">${d}</button>`
-      const stackBtn = s => `<button class="chip ${cfg.stacks.includes(s) ? 'on' : ''}" data-stack="${s}">${s}</button>`
-      const lvlBtn = l => `<button class="chip ${cfg.level === l.id ? 'on' : ''}" data-level="${l.id}">${l.label}</button>`
-      const cntBtn = c => `<button class="chip ${cfg.count === c.id ? 'on' : ''}" data-count="${c.id}">${c.label}</button>`
-      const durBtn = d => `<button class="chip ${cfg.duration === d.id ? 'on' : ''}" data-duration="${d.id}">${d.label}</button>`
+      const depthLabel = { quick: '快速版 · 15分钟 · 3-4道题', standard: '标准版 · 30分钟 · 6-8道题', deep: '深入版 · 45分钟 · 8-10道题' }
+      const compCard = (c, type) => {
+        const active = P.compSelected[type].includes(c.name)
+        const focusClass = c.focus
+        return `
+          <div class="comp-card ${active ? 'active' : 'inactive'}" data-comp="${type}|${c.name}">
+            <span class="comp-check">${active ? '✓' : ''}</span>
+            <b>${c.name}</b>
+            <p>${c.desc}</p>
+            <span class="focus-tag ${focusClass}">${FOCUS_LABEL[c.focus]}</span>
+          </div>`
+      }
+      const depthBtn = (id, label) => `
+        <button class="chip ${P.depth === id ? 'on' : ''}" data-depth="${id}" style="padding:8px 16px;">${label}</button>`
       return `
         <div class="page-wrap">
           <div class="stepper">
             ${['候选人筛选','候选人触达','AI面试设置','面试日程','面试报告'].map((s, i) => `<div class="step ${i < 2 ? 'done' : i === 2 ? 'active' : ''}"><i>${i < 2 ? '✓' : i + 1}</i><span>${s}</span></div>`).join('')}
           </div>
-          <div class="config-layout">
-            <section class="config-main card">
-              <div class="config-head">
-                <h2>AI 面试设置</h2>
-                <p class="muted">配置 AI 面试流程和考察方向，系统将自动生成个性化面试题目</p>
+          <div class="simple-config card">
+            <div class="config-intro">
+              <span>💡</span>
+              <span>系统已根据<b>「${S.activeJob.title}」</b>岗位画像自动配置 AI 面试，您可直接确认，或点击卡片调整考察范围</span>
+            </div>
+            <div class="flow-line">
+              <span class="node current">AI 面试初筛</span>
+              <span class="arrow">→</span>
+              <span class="node">真人面试</span>
+              <span class="arrow">→</span>
+              <span class="node">综合评估与决策</span>
+            </div>
+            <div class="comp-group-title">硬技能维度 <span class="count">已选 ${P.compSelected.hard.length}/${COMPETENCY.hard.length}</span></div>
+            <div class="comp-grid">${COMPETENCY.hard.map(c => compCard(c, 'hard')).join('')}</div>
+            <div class="comp-group-title">综合素养维度 <span class="count">已选 ${P.compSelected.soft.length}/${COMPETENCY.soft.length}</span></div>
+            <div class="comp-grid">${COMPETENCY.soft.map(c => compCard(c, 'soft')).join('')}</div>
+            <div class="depth-preview" style="margin-top:16px;">
+              <span>📋 面试深度：<b>${depthLabel[P.depth]}</b></span>
+            </div>
+            <div class="collapse" id="depth-collapse">
+              <div class="collapse-head" data-toggle-collapse>
+                <span>⚙️ 调整面试深度（可选）</span>
+                <span class="arrow">▼</span>
               </div>
-              <div class="cfg-block">
-                <h4>面试流程</h4>
-                <p class="muted small">选择面试流程，系统将根据流程自动推进面试环节</p>
-                <div class="process-flow">
-                  <div class="pf-node active"><b>AI 面试</b><span>智能初筛评估</span><i>当前环节</i></div>
-                  <div class="pf-arrow">→</div>
-                  <div class="pf-node"><b>人工面试</b><span>专业面试官评估</span></div>
-                  <div class="pf-arrow">→</div>
-                  <div class="pf-node"><b>综合评估与决策</b><span>录用决策</span></div>
+              <div class="collapse-body">
+                <p class="muted small" style="margin-bottom:10px;">不同深度对应不同题目数量和时长，可根据岗位重要性调整</p>
+                <div class="chips">
+                  ${depthBtn('quick', '快速版 · 15分钟')}
+                  ${depthBtn('standard', '标准版 · 30分钟（推荐）')}
+                  ${depthBtn('deep', '深入版 · 45分钟')}
                 </div>
               </div>
-              <div class="cfg-block">
-                <h4>AI 面试方向设置</h4>
-                <div class="dir-cards">
-                  ${dir.map(d => `
-                    <div class="dir-card ${cfg.direction === d.id ? 'active' : ''}" data-dir="${d.id}">
-                      <b>${d.name}</b><span class="muted">${d.desc}</span>${d.recommended ? '<em>推荐</em>' : ''}
-                    </div>`).join('')}
-                </div>
-              </div>
-              <div class="cfg-block ${cfg.direction !== 'skill' ? 'hide' : ''}" id="skill-config">
-                <h4>技能类配置 <span class="muted normal">AI 将基于以下配置生成 6-8 道面试题目，面试时长约 30-40 分钟</span></h4>
-                <div class="cfg-row"><label>考察维度</label><div class="chips">${sk.dimensions.map(dimBtn).join('')}</div></div>
-                <div class="cfg-row"><label>技术栈</label><div class="chips">${sk.stacks.map(stackBtn).join('')}</div></div>
-                <div class="cfg-row"><label>难度级别</label><div class="chips">${sk.levels.map(lvlBtn).join('')}</div></div>
-                <div class="cfg-row"><label>题目数量</label><div class="chips">${sk.counts.map(cntBtn).join('')}</div></div>
-                <div class="cfg-row"><label>面试时长</label><div class="chips">${sk.durations.map(durBtn).join('')}</div></div>
-              </div>
-              <div class="cfg-block">
-                <h4>考察重点 <span class="muted normal">基于岗位画像与行业最佳实践生成，AI 对话环节可继续优化</span></h4>
-                <div class="focus-list">${M.aiInterviewConfig.focuses.map(f => `<div class="focus-item"><b>${f.title}</b><span class="muted">${f.desc}</span></div>`).join('')}</div>
-              </div>
-              <div class="touch-footer-bar" style="margin-top:16px;">
-                <button class="btn-ghost" data-back="flow">返回</button>
-                <button class="btn-primary" data-next="confirm">确认并生成面试要点</button>
-              </div>
-            </section>
-            <aside class="config-preview card">
-              <h3>面试内容预览</h3>
-              <p class="muted small">基于您的配置，AI 将生成以下类型的面试题目</p>
-              ${M.aiInterviewConfig.preview.map(p => `
-                <div class="preview-item"><div><b>${p.type}</b><span class="muted">${p.desc}</span></div><em>${p.count}</em></div>`).join('')}
-              <p class="muted tiny">实际题目将根据候选人简历动态生成</p>
-            </aside>
+            </div>
+            <div class="touch-footer-bar" style="margin-top:16px;">
+              <button class="btn-ghost" data-back="flow">返回</button>
+              <button class="btn-primary" data-next="invite">确认并发送 AI 面试邀约</button>
+            </div>
           </div>
         </div>`
     },
 
-    /* ---------- 视图D：AI 对话确认考察要点 ---------- */
-    confirm() {
-      const focuses = M.aiInterviewConfig.focuses
-      const bubbles = []
-      bubbles.push(`<div class="bubble ai"><span class="bubble-ava">AI</span><div><p>基于「${S.activeJob.title}」岗位画像，我为您推荐以下面试考察方向，覆盖核心能力与业务场景。</p><p>您可直接确认，或提出优化意见，我将进一步引导您完善考察要点。</p></div></div>`)
-      if (P.dialogStep >= 1) {
-        bubbles.push(`<div class="bubble ai"><span class="bubble-ava">AI</span><div><p>AI 面试考察要点（建议）：</p><ul>${focuses.map(f => `<li><b>${f.title}</b>：${f.desc}</li>`).join('')}</ul><p>以上为 AI 面试的考察要点，您是否同意这些要点？如需调整或补充，请告诉我您的建议。</p></div></div>`)
-      }
-      if (P.dialogStep >= 2) {
-        bubbles.push(`<div class="bubble me"><div><p>确认以上考察要点，请基于这些要点生成面试安排。</p></div></div>`)
-      }
-      if (P.dialogStep >= 3) {
-        bubbles.push(`<div class="bubble ai"><span class="bubble-ava">AI</span><div><p>好的，已确认 AI 面试考察要点。接下来我将基于这些要点，为您生成面试安排并发送 AI 面试邀约给候选人。</p></div></div>`)
-      }
-      return `
-        <div class="page-wrap">
-          <div class="stepper">
-            ${['候选人筛选','候选人触达','AI面试设置','面试日程','面试报告'].map((s, i) => `<div class="step ${i < 2 ? 'done' : i === 2 ? 'active' : ''}"><i>${i < 2 ? '✓' : i + 1}</i><span>${s}</span></div>`).join('')}
-          </div>
-          <div class="confirm-layout">
-            <section class="chat-panel card">
-              <div class="chat-head"><h2>AI 面试 · 考察要点确认</h2><span class="muted">AI 将基于岗位画像智能推荐面试考察方向，您可提出优化意见</span></div>
-              <div class="chat-body">${bubbles.join('')}</div>
-              <div class="chat-input">
-                <input class="input" placeholder="请输入您的优化意见，例如：增加对大模型产品经验的考察">
-                <button class="btn-primary" data-chat-send>${P.dialogStep < 2 ? '发送' : '确认考察大纲'}</button>
-              </div>
-              <p class="muted tiny">AI 生成内容仅供参考，请结合实际需求调整</p>
-            </section>
-            <aside class="focus-side card">
-              <h3>推荐考察点清单</h3>
-              <p class="muted small">基于岗位画像与行业最佳实践生成</p>
-              ${focuses.map(f => `<div class="focus-item"><b>${f.title}</b><span class="muted">${f.desc}</span></div>`).join('')}
-              <button class="btn-primary btn-block" data-next="invite">确认考察大纲，发送 AI 面试邀约</button>
-            </aside>
-          </div>
-        </div>`
-    },
-
-    /* ---------- 视图E：发送 AI 面试邀约（候选人可勾选，无右侧空白） ---------- */
+    /* ---------- 视图D：发送 AI 面试邀约（变量高亮简化） ---------- */
     invite() {
       const invited = new Set(S.aiInvited)
       const candidates = P.selected.map(id => M.getCandidate(id)).filter(Boolean)
@@ -220,6 +199,19 @@
           <div class="cand-row-score"><b>${c.score}%</b><small>匹配度</small></div>
           <span class="invite-state ${invited.has(c.id) ? 'sent' : ''}">${invited.has(c.id) ? '已发送邀请' : '未邀请'}</span>
         </div>`
+      /* 模板正文：变量用高亮显示 */
+      const templateHtml = `
+        您好 <span class="template-var">候选人姓名</span>，<br>
+        感谢您申请 Comate.AI 的【<span class="template-var">岗位名称</span>】职位。<br>
+        我们诚邀您参加 AI 面试，以下是您的专属面试链接和相关信息：<br><br>
+        面试链接：<span class="template-var">面试链接</span><br>
+        截止时间：<span class="template-var">截止时间</span><br>
+        预计时长：约 30 分钟<br>
+        面试内容：岗位相关能力评估与综合素质测评<br><br>
+        请在截止时间前完成 AI 面试，期待您的表现！<br>
+        如有任何问题，请随时联系我们。<br><br>
+        祝好！<br>
+        Comate.AI 招聘团队`
       return `
         <div class="page-wrap">
           <div class="stepper">
@@ -239,10 +231,12 @@
             </div>
             <div class="invite-editor">
               <div class="editor-head"><h4>邀约话术模板</h4><span class="chip">默认模板</span></div>
-              <textarea class="input textarea" rows="10">${M.aiInvite.template}</textarea>
-              <div class="editor-actions">
-                <span class="muted small">插入变量：${M.aiInvite.variables.map(v => `<button class="chip" data-var="${v}">${v}</button>`).join('')}</span>
-                <span class="muted tiny">${S.inviteMode === 'sms' ? '30' : '312'} / ${S.inviteMode === 'sms' ? '70' : '2000'}</span>
+              <div style="border:1px solid var(--border);border-radius:10px;padding:14px;font-size:13px;line-height:1.8;background:#fafafe;">
+                ${templateHtml}
+              </div>
+              <div class="template-note">
+                <span class="dot"></span>
+                <span>蓝色部分会根据每位候选人自动填入（姓名、岗位、面试链接、截止时间），无需手动修改</span>
               </div>
             </div>
             <div class="invite-deadline">
@@ -253,14 +247,14 @@
             </div>
             <div class="touch-footer-bar" style="margin-top:16px;">
               <span class="muted">已勾选 ${P.inviteSelected.size} 人</span>
-              <button class="btn-ghost" data-back="confirm">返回</button>
+              <button class="btn-ghost" data-back="config">返回</button>
               <button class="btn-primary btn-send" data-send ${P.inviteSelected.size ? '' : 'disabled'}>批量发送 AI 面试邀约（${P.inviteSelected.size} 人）</button>
             </div>
           </div>
         </div>`
     },
 
-    /* ---------- 视图F：电话面试预览 ---------- */
+    /* ---------- 视图E：电话面试预览 ---------- */
     phone() {
       if (!P.phoneLive) {
         const firstCand = P.selected.length ? M.getCandidate(P.selected[0]) : { name: '候选人' }
@@ -276,7 +270,7 @@
                 <h3>AI 面试官已准备完成</h3>
                 <p class="muted">您好，${firstCand.name}，AI 面试官已就绪，随时为您发起电话面试。</p>
                 <button class="btn-phone" data-phone-start>接通电话面试</button>
-                <p class="muted small">通话时长约 20-30 分钟</p>
+                <p class="muted small">通话时长约 30 分钟</p>
                 <p class="muted">面试过程中将由 AI 进行语音问答，请在安静环境中接听来电</p>
               </div>
               <div class="privacy">
@@ -318,7 +312,7 @@
           <div class="sent-card card">
             <div class="sent-icon">✓</div>
             <h2>AI 面试邀约已发送</h2>
-            <p class="muted">已向 <b>${P.selected.length}</b> 位候选人发送 AI 面试邀约，候选人将在截止时间前完成电话面试</p>
+            <p class="muted">已向 <b>${P.inviteSelected.size}</b> 位候选人发送 AI 面试邀约，候选人将在截止时间前完成电话面试</p>
             <div class="sent-actions">
               <button class="btn-ghost" data-phone-preview>预览候选人电话面试</button>
               <button class="btn-primary" data-next="interview">进入面试日程</button>
@@ -328,15 +322,75 @@
     }
   }
 
+  /* ---------- 候选人详情弹窗 ---------- */
+  function renderDetailModal(candId) {
+    const c = M.getCandidate(candId)
+    if (!c) return
+    const detail = M.candidateDetails[candId]
+    const workHtml = detail ? detail.workHistory.map(w => `
+      <div class="exp-item">
+        <b>${w.title} @ ${w.company}</b>
+        <span>${w.period}</span>
+        <p>${w.desc}</p>
+      </div>`).join('') : `<p class="muted">暂无详细工作经历</p>`
+    const projHtml = detail ? detail.projects.map(p => `
+      <div class="exp-item">
+        <b>${p.name}（${p.role}）</b>
+        <p>${p.desc}</p>
+      </div>`).join('') : `<p class="muted">暂无项目经历</p>`
+    const eduHtml = detail ? `
+      <div class="exp-item">
+        <b>${detail.education.school} · ${detail.education.major}</b>
+        <span>${detail.education.degree} · ${detail.education.period}</span>
+      </div>` : `<p class="muted">${c.edu}</p>`
+    const skillsHtml = detail ? detail.skills.map(s => `<span class="tag">${s}</span>`).join('') : c.tags.map(t => `<span class="tag">${t}</span>`).join('')
+    const modal = document.createElement('div')
+    modal.className = 'modal-overlay'
+    modal.innerHTML = `
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <h2>${c.name} <span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></h2>
+            <p class="muted">${c.title} @ ${c.company} · ${c.exp} · ${c.location} · 匹配度 ${c.score}%</p>
+          </div>
+          <span class="modal-close" data-modal-close>✕</span>
+        </div>
+        <div class="modal-body">
+          <div class="modal-section">
+            <h4>个人简介</h4>
+            <p style="font-size:13px;">${c.summary}</p>
+          </div>
+          <div class="modal-section">
+            <h4>工作经历</h4>
+            ${workHtml}
+          </div>
+          <div class="modal-section">
+            <h4>项目经历</h4>
+            ${projHtml}
+          </div>
+          <div class="modal-section">
+            <h4>教育背景</h4>
+            ${eduHtml}
+          </div>
+          <div class="modal-section">
+            <h4>技能标签</h4>
+            <div class="tag-row">${skillsHtml}</div>
+          </div>
+        </div>
+      </div>`
+    document.body.appendChild(modal)
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal || e.target.closest('[data-modal-close]')) {
+        modal.remove()
+      }
+    })
+  }
+
   function bind(root) {
     /* 岗位切换 */
     root.querySelectorAll('[data-job]').forEach(el => el.addEventListener('click', () => {
       const job = M.jobs.find(j => j.id === el.dataset.job)
-      if (job) {
-        S.activeJob = job
-        P.selected = []
-        P.render()
-      }
+      if (job) { S.activeJob = job; P.selected = []; P.render() }
     }))
     /* 候选人勾选 */
     root.querySelectorAll('[data-cand]').forEach(el => el.addEventListener('click', () => {
@@ -346,12 +400,10 @@
       else P.selected.push(id)
       P.render()
     }))
-    /* 邀约页候选人勾选（独立状态，不影响列表显示） */
-    root.querySelectorAll('[data-cand-invite]').forEach(el => el.addEventListener('click', () => {
-      const id = el.dataset.candInvite
-      if (P.inviteSelected.has(id)) P.inviteSelected.delete(id)
-      else P.inviteSelected.add(id)
-      P.render()
+    /* 详情按钮 */
+    root.querySelectorAll('[data-detail]').forEach(el => el.addEventListener('click', (e) => {
+      e.stopPropagation()
+      renderDetailModal(el.dataset.detail)
     }))
     /* 下一步 */
     root.querySelectorAll('.btn-next').forEach(el => el.addEventListener('click', () => {
@@ -362,38 +414,64 @@
       S.aiInterviewEnabled = el.dataset.flow === 'ai'
       root.querySelectorAll('.flow-opt').forEach(o => o.classList.toggle('flow-opt-active', o === el))
     }))
-    root.querySelector('[data-next="flow-confirm"]')?.addEventListener('click', () => {
-      if (S.aiInterviewEnabled) { P.view = 'config' } else { location.hash = 'recruiter/interview' }
-      P.render()
-    })
     /* 返回 */
     root.querySelectorAll('[data-back]').forEach(el => el.addEventListener('click', e => {
       e.preventDefault()
-      if (el.dataset.back === 'select') { P.view = 'select' }
-      if (el.dataset.back === 'flow') { P.view = 'flow' }
-      if (el.dataset.back === 'confirm') { P.view = 'confirm' }
-      if (el.dataset.back === 'invite') { P.view = 'invite' }
+      if (el.dataset.back === 'select') P.view = 'select'
+      if (el.dataset.back === 'flow') P.view = 'flow'
+      if (el.dataset.back === 'config') P.view = 'config'
+      if (el.dataset.back === 'invite') P.view = 'invite'
       P.render()
     }))
-    /* 页面跳转 */
+    /* 页面跳转（含 flow-confirm 逻辑） */
     root.querySelectorAll('[data-next]').forEach(el => el.addEventListener('click', () => {
       const n = el.dataset.next
-      if (n === 'flow') { P.view = 'flow' }
-      if (n === 'confirm') { P.view = 'confirm'; P.dialogStep = 0 }
-      if (n === 'invite') { P.view = 'invite'; P.inviteSelected = new Set(P.selected) }
+      if (n === 'flow') { P.view = 'flow'; P.render(); return }
+      if (n === 'invite') { P.view = 'invite'; P.inviteSelected = new Set(P.selected); P.render(); return }
       if (n === 'interview') { location.hash = 'recruiter/interview'; return }
+      if (n === 'flow-confirm') {
+        if (S.aiInterviewEnabled) {
+          P.view = 'config'
+        } else {
+          /* 直接进入真人面试：带上候选人，存到 localStorage（带时间戳）后跳转 */
+          S.pendingCandidates = [...P.selected]
+          try {
+            localStorage.setItem('comate_pending_candidates', JSON.stringify({
+              candidates: S.pendingCandidates,
+              ts: Date.now()
+            }))
+          } catch (e) {}
+          location.hash = 'recruiter/interview'
+          return
+        }
+        P.render()
+        return
+      }
       P.render()
     }))
-    /* AI面试设置参数 */
-    root.querySelectorAll('[data-dir]').forEach(el => el.addEventListener('click', () => { S.aiConfig.direction = el.dataset.dir; P.render() }))
-    root.querySelectorAll('[data-dim]').forEach(el => el.addEventListener('click', () => { toggleArr(S.aiConfig.dimensions, el.dataset.dim); P.render() }))
-    root.querySelectorAll('[data-stack]').forEach(el => el.addEventListener('click', () => { toggleArr(S.aiConfig.stacks, el.dataset.stack); P.render() }))
-    root.querySelectorAll('[data-level]').forEach(el => el.addEventListener('click', () => { S.aiConfig.level = el.dataset.level; P.render() }))
-    root.querySelectorAll('[data-count]').forEach(el => el.addEventListener('click', () => { S.aiConfig.count = el.dataset.count; P.render() }))
-    root.querySelectorAll('[data-duration]').forEach(el => el.addEventListener('click', () => { S.aiConfig.duration = el.dataset.duration; P.render() }))
-    /* 对话 */
-    root.querySelectorAll('[data-chat-send]').forEach(el => el.addEventListener('click', () => {
-      if (P.dialogStep < 3) P.dialogStep++
+    /* 胜任力卡片点击切换 */
+    root.querySelectorAll('[data-comp]').forEach(el => el.addEventListener('click', () => {
+      const [type, name] = el.dataset.comp.split('|')
+      const arr = P.compSelected[type]
+      const i = arr.indexOf(name)
+      if (i >= 0) arr.splice(i, 1)
+      else arr.push(name)
+      P.render()
+    }))
+    /* 折叠区切换 */
+    root.querySelectorAll('[data-toggle-collapse]').forEach(el => el.addEventListener('click', () => {
+      el.closest('.collapse').classList.toggle('open')
+    }))
+    /* 面试深度选择 */
+    root.querySelectorAll('[data-depth]').forEach(el => el.addEventListener('click', () => {
+      P.depth = el.dataset.depth
+      P.render()
+    }))
+    /* 邀约页候选人勾选 */
+    root.querySelectorAll('[data-cand-invite]').forEach(el => el.addEventListener('click', () => {
+      const id = el.dataset.candInvite
+      if (P.inviteSelected.has(id)) P.inviteSelected.delete(id)
+      else P.inviteSelected.add(id)
       P.render()
     }))
     /* 邀约模式 */
@@ -423,12 +501,6 @@
       P.view = 'sent'
       P.render()
     })
-  }
-
-  function toggleArr(arr, v) {
-    const i = arr.indexOf(v)
-    if (i >= 0) arr.splice(i, 1)
-    else arr.push(v)
   }
 
   P.render = function () {

@@ -181,7 +181,7 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 .list-card:hover { border-color: var(--primary); }
 .list-card.active { border-color: var(--primary); background: var(--primary-soft); }
 /* 选中黑色卡片（林恩风格） */
-.list-card.selected { background: var(--text); border-color: var(--text); color: #fff; }
+.list-card.selected { background: var(--text); border-color: var(--text); color: #fff; box-shadow: 0 4px 16px rgba(32,34,53,.25); }
 .list-card.selected .muted, .list-card.selected .muted small { color: #c6c9e2; }
 .list-card.selected .tag { background: rgba(255,255,255,.15); color: #e0e2f5; }
 .list-card.selected .prio-high { background: rgba(108,99,255,.4); color: #fff; }
@@ -582,6 +582,188 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 .toast-box { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 999; align-items: center; }
 .toast { background: var(--text); color: #fff; border-radius: 10px; padding: 10px 18px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.18); animation: toast-in .25s ease; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ============================================================
+ * 第三轮新增样式
+ * ============================================================ */
+
+/* ---------- 候选人详情弹窗 ---------- */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,.45); z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  animation: fade-in .2s ease;
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: #fff; border-radius: 16px; width: 680px; max-width: 90vw;
+  max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+  animation: modal-in .25s ease;
+}
+@keyframes modal-in { from { opacity: 0; transform: translateY(20px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal-head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+}
+.modal-head h2 { font-size: 20px; margin-bottom: 4px; }
+.modal-close {
+  width: 32px; height: 32px; border-radius: 50%; background: #f2f3fa;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--muted); cursor: pointer; flex-shrink: 0;
+}
+.modal-close:hover { background: #e7e8f0; color: var(--text); }
+.modal-body { padding: 20px 24px; }
+.modal-section { margin-bottom: 18px; }
+.modal-section h4 { font-size: 14px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
+.exp-item { border-left: 3px solid var(--primary); padding-left: 14px; margin-bottom: 12px; }
+.exp-item b { display: block; font-size: 14px; }
+.exp-item span { font-size: 12px; color: var(--muted); }
+.exp-item p { font-size: 13px; margin-top: 4px; }
+
+/* ---------- 查看详情小按钮 ---------- */
+.cand-detail-btn {
+  position: absolute; top: 10px; right: 10px;
+  background: rgba(108,99,255,.08); color: var(--primary);
+  border-radius: 6px; padding: 3px 10px; font-size: 11px; font-weight: 600;
+  cursor: pointer; z-index: 2; transition: background .15s;
+}
+.cand-detail-btn:hover { background: rgba(108,99,255,.18); }
+.cand-row { position: relative; }
+
+/* ---------- 胜任力卡片（AI面试设置简化版） ---------- */
+.comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+.comp-card {
+  border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px;
+  cursor: pointer; transition: all .15s; background: #fff; position: relative;
+}
+.comp-card:hover { border-color: var(--primary); }
+.comp-card.active { border-color: var(--primary); background: var(--primary-soft); }
+.comp-card.inactive { opacity: .45; border-style: dashed; }
+.comp-card b { display: block; font-size: 13px; margin-bottom: 4px; padding-right: 50px; }
+.comp-card p { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.comp-check {
+  position: absolute; top: 10px; right: 10px;
+  width: 18px; height: 18px; border-radius: 5px; border: 2px solid #c9cbe0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: #fff;
+}
+.comp-card.active .comp-check { background: var(--primary); border-color: var(--primary); }
+
+/* 分工标签 */
+.focus-tag {
+  display: inline-block; font-size: 10px; font-weight: 700; border-radius: 4px;
+  padding: 1px 6px; margin-top: 6px;
+}
+.focus-tag.ai { background: #e8f0fe; color: #4285f4; }
+.focus-tag.human { background: #fef3e8; color: #e8710a; }
+.focus-tag.both { background: #f0e8fe; color: #7c3aed; }
+
+/* ---------- 决策按钮（报告页） ---------- */
+.decision-bar {
+  display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap;
+}
+.decision-btn {
+  flex: 1; min-width: 200px; border-radius: 12px; padding: 14px 20px;
+  font-size: 15px; font-weight: 700; cursor: pointer; transition: all .15s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.decision-btn.pass { background: var(--primary); color: #fff; }
+.decision-btn.pass:hover { background: var(--primary-dark); }
+.decision-btn.hold { background: #fff; color: var(--muted); border: 1.5px solid var(--border); }
+.decision-btn.hold:hover { border-color: var(--orange); color: var(--orange); }
+
+/* 暂不考虑弹窗 */
+.hold-modal { background: #fff; border-radius: 12px; padding: 20px; width: 360px; }
+.hold-modal h4 { margin-bottom: 12px; }
+.hold-reason {
+  display: block; width: 100%; text-align: left; padding: 10px 14px;
+  border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px;
+  cursor: pointer; font-size: 13px; background: #fff; transition: border .15s;
+}
+.hold-reason:hover { border-color: var(--primary); }
+.hold-reason b { display: block; }
+.hold-reason span { font-size: 11px; color: var(--muted); }
+
+/* ---------- 折叠区 ---------- */
+.collapse { border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.collapse-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; cursor: pointer; background: #fafafe; font-size: 13px; font-weight: 600;
+}
+.collapse-head:hover { background: #f2f3fa; }
+.collapse-head .arrow { transition: transform .2s; font-size: 11px; color: var(--muted); }
+.collapse.open .collapse-head .arrow { transform: rotate(180deg); }
+.collapse-body { display: none; padding: 14px; border-top: 1px solid var(--border); }
+.collapse.open .collapse-body { display: block; }
+
+/* ---------- 候选人状态标签 ---------- */
+.status-tag {
+  display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px;
+  padding: 2px 8px; white-space: nowrap;
+}
+.status-tag.pass { background: var(--green-soft); color: var(--green); }
+.status-tag.pending { background: #e8f0fe; color: #4285f4; }
+.status-tag.hold { background: #f2f3fa; color: var(--muted); }
+.status-tag.interviewing { background: var(--orange-soft); color: var(--orange); }
+.status-tag.none { background: #f2f3fa; color: var(--muted); }
+
+/* ---------- 联系方式多选 ---------- */
+.contact-options { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.contact-opt {
+  display: flex; align-items: center; gap: 8px;
+  border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 16px;
+  cursor: pointer; transition: all .15s; background: #fff; font-size: 13px;
+}
+.contact-opt:hover { border-color: var(--primary); }
+.contact-opt.active { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+.contact-opt .cb {
+  width: 16px; height: 16px; border: 2px solid #c9cbe0; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff;
+}
+.contact-opt.active .cb { background: var(--primary); border-color: var(--primary); }
+
+/* ---------- 邀约模板变量高亮 ---------- */
+.template-var {
+  background: rgba(108,99,255,.1); color: var(--primary);
+  border-radius: 4px; padding: 1px 5px; font-weight: 600;
+}
+.template-note {
+  font-size: 12px; color: var(--muted); margin-top: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.template-note .dot { width: 10px; height: 10px; border-radius: 3px; background: rgba(108,99,255,.1); border: 1px solid var(--primary); }
+
+/* ---------- 简化版AI面试设置页 ---------- */
+.simple-config { max-width: 820px; margin: 0 auto; }
+.simple-config .config-intro {
+  background: var(--primary-soft); border-radius: 12px; padding: 14px 18px;
+  margin-bottom: 16px; font-size: 13px; color: #4a44b8;
+  display: flex; align-items: center; gap: 10px;
+}
+.simple-config .config-intro b { color: var(--primary); }
+.flow-line {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  font-size: 13px; color: var(--muted); flex-wrap: wrap;
+}
+.flow-line .node {
+  background: #fff; border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 14px; font-weight: 600; color: var(--text);
+}
+.flow-line .node.current { background: var(--primary); color: #fff; border-color: var(--primary); }
+.flow-line .arrow { color: #c9cbe0; }
+.comp-group-title {
+  font-size: 13px; font-weight: 700; color: var(--text); margin: 14px 0 6px;
+  display: flex; align-items: center; gap: 8px;
+}
+.comp-group-title .count {
+  background: var(--primary-soft); color: var(--primary); border-radius: 999px;
+  padding: 1px 8px; font-size: 11px;
+}
+.depth-preview {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  background: #fafafe; border-radius: 10px; font-size: 13px;
+}
+.depth-preview b { color: var(--primary); }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 1080px) {

@@ -14,8 +14,15 @@
     fullscreen: false,
     hardDims: JSON.parse(JSON.stringify(M.report.dimensions.hard)),
     softDims: JSON.parse(JSON.stringify(M.report.dimensions.soft)),
+    candidateStatus: {}, /* 候选人决策状态：pass/pending/hold */
     root: null
   }
+
+  /* 获取候选人状态，默认 pass（AI面试通过，待真人面试） */
+  function getStatus(candId) {
+    return P.candidateStatus[candId] || 'pass'
+  }
+  const STATUS_LABEL = { pass: 'AI面试通过', pending: '待真人面试', hold: '暂不考虑' }
 
   /* ---------- 渲染：三栏布局 ---------- */
   function render() {
@@ -32,16 +39,20 @@
         </div>
       </div>`
 
-    const candCard = c => `
+    const candCard = c => {
+      const st = getStatus(c.id)
+      return `
       <div class="list-card ${c.id === P.activeCand ? 'selected' : ''}" data-cand="${c.id}">
         <div class="list-card-row">
           <div class="list-card-main">
             <strong>${c.name}</strong>
             <span class="muted">${c.title}</span>
+            <span class="status-tag ${st}" style="margin-top:4px;display:inline-block;">${STATUS_LABEL[st]}</span>
           </div>
           <div class="list-card-score"><b>${c.score}%</b><small>匹配</small></div>
         </div>
       </div>`
+    }
 
     const fsClass = P.fullscreen ? 'report-fullscreen' : ''
     const expandIcon = P.fullscreen
@@ -95,6 +106,10 @@
             <div class="match-ring"><b>${R.score}</b><small>综合评分</small></div>
             <span class="badge">${R.level}</span>
           </div>
+        </div>
+        <div class="decision-bar">
+          <button class="decision-btn pass" data-decision="pass">✅ 进入真人面试（推荐）</button>
+          <button class="decision-btn hold" data-decision="hold">⏸️ 暂不考虑</button>
         </div>
         <div class="report-tabs">
           ${tabBtn('report', '面试报告')}
@@ -196,6 +211,33 @@
   }
 
   /* ---------- 事件绑定 ---------- */
+  /* ---------- 暂不考虑弹窗 ---------- */
+  function showHoldModal() {
+    const overlay = document.createElement('div')
+    overlay.className = 'modal-overlay'
+    overlay.innerHTML = `
+      <div class="hold-modal">
+        <h4>选择暂不考虑的原因</h4>
+        <button class="hold-reason" data-hold-reason="不通过"><b>面试不通过</b><span>AI 面试表现未达预期，综合评分偏低</span></button>
+        <button class="hold-reason" data-hold-reason="待定"><b>待定观察</b><span>有亮点但存在疑点，先观察其他候选人</span></button>
+        <button class="hold-reason" data-hold-reason="人才库"><b>加入人才库</b><span>当前岗位不匹配，但能力不错，后续岗位再联系</span></button>
+        <button class="hold-reason" data-hold-reason="取消" style="text-align:center;color:var(--muted);">取消</button>
+      </div>`
+    document.body.appendChild(overlay)
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) { overlay.remove(); return }
+      const btn = e.target.closest('[data-hold-reason]')
+      if (btn) {
+        const reason = btn.dataset.holdReason
+        if (reason !== '取消') {
+          P.candidateStatus[P.activeCand] = 'hold'
+          render()
+        }
+        overlay.remove()
+      }
+    })
+  }
+
   function bind() {
     const root = P.root
     /* 岗位切换 */
@@ -223,6 +265,19 @@
       P.fullscreen = !P.fullscreen
       render()
     })
+    /* 决策按钮 */
+    root.querySelectorAll('[data-decision]').forEach(el => el.addEventListener('click', () => {
+      const d = el.dataset.decision
+      if (d === 'pass') {
+        P.candidateStatus[P.activeCand] = 'pass'
+        render()
+        /* 跳转到面试日程 */
+        setTimeout(() => { location.hash = 'recruiter/interview' }, 300)
+      }
+      if (d === 'hold') {
+        showHoldModal()
+      }
+    }))
     /* 新增硬技能维度 */
     root.querySelector('[data-add-hard]')?.addEventListener('click', () => {
       const input = root.querySelector('[data-new-hard]')

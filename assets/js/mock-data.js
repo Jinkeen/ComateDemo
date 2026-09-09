@@ -287,6 +287,67 @@ window.COMATE_MOCK = {
     }
   },
 
+  /* ---------- 候选人详细资料（用于详情弹窗） ---------- */
+  candidateDetails: {
+    linche: {
+      workHistory: [
+        { company: '星河科技有限公司', title: 'AI产品经理', period: '2022.03 - 至今', desc: '负责AI产品线从0到1搭建，主导大模型应用落地，用户规模从0增长到50万。' },
+        { company: '云智科技', title: '产品经理', period: '2019.07 - 2022.02', desc: '负责B端SaaS产品规划与迭代，推动3个核心模块上线，客户留存率提升25%。' }
+      ],
+      projects: [
+        { name: 'AI智能客服系统', role: '产品负责人', desc: '基于大模型搭建智能客服，解决80%常见问题，人工客服成本降低40%。' },
+        { name: '企业知识库平台', role: '产品经理', desc: '搭建企业级知识管理平台，支持智能检索与文档生成，提升团队协作效率35%。' }
+      ],
+      education: { school: '浙江大学', major: '计算机科学与技术', degree: '本科', period: '2015 - 2019' },
+      skills: ['产品规划','需求分析','数据分析','AI产品设计','跨团队协作','用户研究']
+    },
+    zhouning: {
+      workHistory: [
+        { company: '星河科技有限公司', title: 'AI产品经理', period: '2021.06 - 至今', desc: '负责AI功能产品设计与落地，产品自媒体粉丝10万+，擅长把复杂AI产品讲清楚。' },
+        { company: '互联网平台公司', title: '产品经理', period: '2019.07 - 2021.05', desc: '负责C端产品用户增长，DAU从20万增长到80万，转化率提升18%。' }
+      ],
+      projects: [
+        { name: 'AI写作助手', role: '产品负责人', desc: '基于大模型的AI写作工具，上线3个月用户突破20万，付费转化率12%。' },
+        { name: '智能推荐系统', role: '产品经理', desc: '优化内容推荐算法，用户停留时长提升30%，点击率提升22%。' }
+      ],
+      education: { school: '复旦大学', major: '信息管理与信息系统', degree: '本科', period: '2015 - 2019' },
+      skills: ['AI产品设计','用户增长','内容运营','数据分析','产品自媒体','跨团队协作']
+    },
+    chenxing: {
+      workHistory: [
+        { company: 'AI SaaS创业公司', title: 'AI应用产品负责人', period: '2021.01 - 至今', desc: '从0到1搭建AI SaaS产品，负责产品规划、商业化落地，ARR突破500万。' },
+        { company: '企业服务公司', title: '高级产品经理', period: '2018.07 - 2020.12', desc: '负责企业级产品设计，服务100+企业客户，客户满意度95%。' }
+      ],
+      projects: [
+        { name: 'AI销售助手', role: '产品负责人', desc: '基于大模型的销售赋能工具，帮助销售团队效率提升40%，签约率提升15%。' }
+      ],
+      education: { school: '新加坡国立大学', major: '计算机科学', degree: '硕士', period: '2016 - 2018' },
+      skills: ['AI产品设计','SaaS','商业化','企业级产品','用户研究','商业分析']
+    },
+    wanglei: {
+      workHistory: [
+        { company: '云智科技有限公司', title: '高级软件工程师', period: '2020.01 - 至今', desc: '负责高并发系统架构设计，主导微服务改造，系统QPS从5000提升到50000。' },
+        { company: '互联网大厂', title: '软件工程师', period: '2017.07 - 2019.12', desc: '参与核心业务系统开发，负责订单模块，日均处理订单100万+。' }
+      ],
+      projects: [
+        { name: '分布式交易系统', role: '架构师', desc: '设计并实现分布式交易系统，支持高并发、高可用，系统可用性99.99%。' }
+      ],
+      education: { school: '上海交通大学', major: '软件工程', degree: '硕士', period: '2014 - 2017' },
+      skills: ['Java','微服务','高并发','分布式系统','Kafka','Redis','Spring Cloud']
+    },
+    lixiang: {
+      workHistory: [
+        { company: 'AI/SaaS公司', title: '算法工程师', period: '2021.03 - 至今', desc: '负责推荐系统与大模型微调，推荐点击率提升25%，模型推理速度提升3倍。' },
+        { company: 'AI实验室', title: '研究实习生', period: '2019.09 - 2021.02', desc: '参与NLP方向研究，发表顶会论文2篇。' }
+      ],
+      projects: [
+        { name: '大模型微调平台', role: '核心开发', desc: '搭建大模型微调平台，支持LoRA/QLoRA等高效微调方法，模型训练成本降低60%。' }
+      ],
+      education: { school: '清华大学', major: '计算机科学与技术', degree: '硕士', period: '2019 - 2021' },
+      skills: ['机器学习','深度学习','大模型','推荐系统','NLP','PyTorch','TensorFlow']
+    }
+  },
+
   /* ---------- Agent 协作事件 ---------- */
   agentEvents: [
     { agent: '岗位画像 Agent', action: '已生成岗位画像与筛选标准', status: '已完成' },

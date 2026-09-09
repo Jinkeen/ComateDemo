@@ -33,7 +33,14 @@
     },
     inviteMode: 'email',
     aiInvited: [],
-    reportCandidate: 'zhouning'
+    reportCandidate: 'zhouning',
+    /* 从 localStorage 恢复跨页面跳转的状态（hash跳转会导致页面重载） */
+    pendingCandidates: (function () {
+      try {
+        var v = localStorage.getItem('comate_pending_candidates')
+        return v ? JSON.parse(v) : null
+      } catch (e) { return null }
+    })()
   }
 
   function go(route) { location.hash = route }

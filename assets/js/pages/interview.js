@@ -12,6 +12,7 @@
     activeCand: 'linche',
     selectedRound: 'r1',
     selectedSlot: null,
+    contactMethods: ['email', 'sms'], /* 默认邮件+短信 */
     root: null
   }
 
@@ -137,10 +138,17 @@
               <div class="step3-num">3</div>
               <div style="flex:1;">
                 <h4>发送面试邀约</h4>
-                <p class="muted small">选择邀约方式，系统将自动发送给候选人</p>
-                <div class="send-options" style="margin-top:10px;">
-                  <div class="send-opt active"><b>邮件邀约</b><span class="muted">发送面试邀请邮件，候选人可直接确认时间</span></div>
-                  <div class="send-opt"><b>飞书消息</b><span class="muted">通过飞书发送面试邀请，候选人可直接确认</span></div>
+                <p class="muted small">选择邀约方式（可多选），系统将自动发送给候选人</p>
+                <div class="contact-options" style="margin-top:10px;">
+                  <div class="contact-opt ${P.contactMethods.includes('email') ? 'active' : ''}" data-contact="email">
+                    <span class="cb">${P.contactMethods.includes('email') ? '✓' : ''}</span>📧 邮件邀请
+                  </div>
+                  <div class="contact-opt ${P.contactMethods.includes('sms') ? 'active' : ''}" data-contact="sms">
+                    <span class="cb">${P.contactMethods.includes('sms') ? '✓' : ''}</span>📱 短信邀请
+                  </div>
+                  <div class="contact-opt ${P.contactMethods.includes('feishu') ? 'active' : ''}" data-contact="feishu">
+                    <span class="cb">${P.contactMethods.includes('feishu') ? '✓' : ''}</span>💬 飞书消息
+                  </div>
                 </div>
                 <button class="btn-primary" data-next="sync" style="margin-top:14px;">确认并发送邀约</button>
               </div>
@@ -302,9 +310,13 @@
       P.selectedSlot = el.dataset.slot
       root.querySelectorAll('[data-slot]').forEach(c => c.classList.toggle('on', c === el))
     }))
-    /* 发送方式 */
-    root.querySelectorAll('.send-opt').forEach(el => el.addEventListener('click', () => {
-      root.querySelectorAll('.send-opt').forEach(c => c.classList.toggle('active', c === el))
+    /* 联系方式多选 */
+    root.querySelectorAll('[data-contact]').forEach(el => el.addEventListener('click', () => {
+      const m = el.dataset.contact
+      const i = P.contactMethods.indexOf(m)
+      if (i >= 0) P.contactMethods.splice(i, 1)
+      else P.contactMethods.push(m)
+      P.render()
     }))
     /* 页面跳转 */
     root.querySelectorAll('[data-next]').forEach(el => el.addEventListener('click', () => {
@@ -322,9 +334,30 @@
     bind(P.root)
   }
 
+  /* 确保 pendingCandidates 只被处理一次（防止 mount 被多次调用） */
+  let pendingHandled = false
   P.mount = function (root) {
     P.root = root
-    P.view = 'list'
+    if (!pendingHandled) {
+      /* 从 localStorage 读取（带时间戳，只认 10 秒内的） */
+      var pending = null
+      try {
+        var v = localStorage.getItem('comate_pending_candidates')
+        if (v) {
+          var data = JSON.parse(v)
+          if (data && data.candidates && data.ts && (Date.now() - data.ts < 10000)) {
+            pending = data.candidates
+          }
+        }
+      } catch (e) {}
+      if (pending && pending.length) {
+        P.activeCand = pending[0]
+        P.view = 'invite'
+      } else {
+        P.view = 'list'
+      }
+      pendingHandled = true
+    }
     P.render()
   }
 
