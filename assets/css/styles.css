@@ -820,10 +820,116 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 .focus-tag-item.human .dot { background: #f59e0b; }
 .focus-tag-item.both .dot { background: var(--primary); }
 
+/* ---------- 面试日程总览（双栏） ---------- */
+.dash-head { padding: 20px 24px 12px; }
+.dash-head h2 { margin: 0; font-size: 20px; }
+.dash-head p { margin: 4px 0 0; }
+
+.dash-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  padding: 0 24px 16px;
+}
+.stat-card {
+  background: #fff; border-radius: 12px; padding: 16px 20px;
+  border: 1px solid var(--border);
+}
+.stat-num { font-size: 28px; font-weight: 700; color: var(--primary); line-height: 1.2; }
+.stat-label { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 2px; }
+.stat-desc { margin-top: 2px; }
+
+.dash-layout {
+  display: flex; gap: 16px; padding: 0 24px 24px;
+  height: calc(100vh - 220px); min-height: 400px;
+}
+.dash-left { width: 38%; display: flex; flex-direction: column; min-width: 0; }
+.dash-right { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.dash-col-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: #fff; border-radius: 12px 12px 0 0;
+  border: 1px solid var(--border); border-bottom: none;
+}
+.dash-col-head h3 { margin: 0; font-size: 15px; }
+.dash-scroll {
+  flex: 1; overflow-y: auto; background: #fff;
+  border-radius: 0 0 12px 12px; border: 1px solid var(--border);
+  padding: 12px;
+}
+
+/* 待邀约候选人 */
+.pending-job-group { margin-bottom: 16px; }
+.pending-job-group:last-child { margin-bottom: 0; }
+.pending-job-title {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 10px; background: var(--bg-light); border-radius: 8px;
+  margin-bottom: 8px;
+}
+.pending-job-title strong { font-size: 13px; }
+.pending-cand-list { display: flex; flex-direction: column; gap: 6px; }
+.pending-cand-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.pending-cand-row:hover { background: var(--bg-light); }
+.pending-cand-info { flex: 1; min-width: 0; }
+.pending-cand-info b { display: block; font-size: 13px; }
+.pending-cand-info span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.btn-mini {
+  padding: 4px 10px; font-size: 12px; border-radius: 6px;
+  background: var(--primary); color: #fff; border: none; cursor: pointer;
+  white-space: nowrap;
+}
+.btn-mini:hover { opacity: 0.9; }
+
+/* 已安排面试 */
+.interview-date-group { margin-bottom: 16px; }
+.interview-date-group:last-child { margin-bottom: 0; }
+.interview-date-label {
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  padding: 4px 8px; margin-bottom: 8px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.interview-list { display: flex; flex-direction: column; gap: 8px; }
+.interview-card {
+  display: flex; gap: 14px; padding: 12px 14px;
+  border-radius: 10px; border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.15s;
+}
+.interview-card:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(108,99,255,.12); }
+.interview-time {
+  width: 60px; flex-shrink: 0; text-align: center;
+  padding-top: 2px;
+}
+.interview-time b { display: block; font-size: 15px; color: var(--primary); }
+.interview-main { flex: 1; min-width: 0; }
+.interview-cand { display: flex; align-items: center; gap: 10px; }
+.interview-cand > div { min-width: 0; }
+.interview-cand b { display: block; font-size: 14px; }
+.interview-cand span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.interview-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+
+.status-tag, .type-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 500;
+}
+.status-tag.confirmed { background: #e8f5e9; color: #2e7d32; }
+.status-tag.pending { background: #fff3e0; color: #e65100; }
+.status-tag.done { background: #f5f5f5; color: #757575; }
+.type-tag.ai { background: #e3f2fd; color: #1565c0; }
+.type-tag.human { background: #f3e5f5; color: #7b1fa2; }
+
+.empty-state {
+  text-align: center; padding: 40px 20px; color: var(--text-secondary);
+  font-size: 14px;
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 1080px) {
   .topnav-center { display: none; }
-  .touch-layout, .sched-layout, .report-layout, .invite3-layout, .meet-layout, .config-layout, .confirm-layout, .sync-layout { flex-direction: column; height: auto; }
-  .touch-left, .sched-left, .report-job-col, .report-cand-col, .invite3-mid, .meet-side, .meet-ai, .col-list, .col-list.wide { width: 100%; }
+  .touch-layout, .sched-layout, .report-layout, .invite3-layout, .meet-layout, .config-layout, .confirm-layout, .sync-layout, .dash-layout { flex-direction: column; height: auto; }
+  .touch-left, .sched-left, .report-job-col, .report-cand-col, .invite3-mid, .meet-side, .meet-ai, .col-list, .col-list.wide, .dash-left, .dash-right { width: 100%; }
   .two-col, .three-col { height: auto; flex-direction: column; }
+  .dash-stats { grid-template-columns: repeat(2, 1fr); }
 }

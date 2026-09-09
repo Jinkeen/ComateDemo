@@ -131,6 +131,23 @@ window.COMATE_MOCK = {
     return this.candidates.find(c => c.id === id)
   },
 
+  /* ---------- 已安排的面试日程（mock数据） ---------- */
+  scheduledInterviews: [
+    /* 今天 */
+    { id: 'iv001', candidateId: 'linche', jobId: 'pm-senior', date: '今天', time: '14:00', duration: '60分钟', type: '真人', format: '飞书会议', status: 'confirmed', interviewer: '王总监 · 产品部' },
+    { id: 'iv002', candidateId: 'zhouning', jobId: 'pm-ai', date: '今天', time: '16:00', duration: '45分钟', type: 'AI', format: 'AI电话面试', status: 'confirmed', interviewer: 'AI面试官' },
+    /* 明天 */
+    { id: 'iv003', candidateId: 'chenxing', jobId: 'pm-ai', date: '明天', time: '10:30', duration: '60分钟', type: '真人', format: '飞书会议', status: 'confirmed', interviewer: '李经理 · 产品部' },
+    { id: 'iv004', candidateId: 'xuyan', jobId: 'pm-senior', date: '明天', time: '15:00', duration: '45分钟', type: '真人', format: '线下面试', status: 'pending', interviewer: '待定' },
+    /* 本周 */
+    { id: 'iv005', candidateId: 'shenyue', jobId: 'pm-ai', date: '周四', time: '11:00', duration: '60分钟', type: '真人', format: '飞书会议', status: 'confirmed', interviewer: '王总监 · 产品部' },
+    { id: 'iv006', candidateId: 'wanglei', jobId: 'dev-senior', date: '周四', time: '14:30', duration: '90分钟', type: '真人', format: '飞书会议', status: 'confirmed', interviewer: '张工 · 技术部' },
+    { id: 'iv007', candidateId: 'lixiang', jobId: 'dev-ai', date: '周五', time: '10:00', duration: '60分钟', type: 'AI', format: 'AI电话面试', status: 'pending', interviewer: 'AI面试官' },
+    /* 稍后 */
+    { id: 'iv008', candidateId: 'zhaoyang', jobId: 'dev-backend', date: '下周一', time: '15:00', duration: '60分钟', type: '真人', format: '飞书会议', status: 'confirmed', interviewer: '张工 · 技术部' },
+    { id: 'iv009', candidateId: 'chenchen', jobId: 'pm-ai', date: '下周二', time: '11:00', duration: '45分钟', type: '真人', format: '线下面试', status: 'pending', interviewer: '待定' }
+  ],
+
   /* ---------- 招聘方后半段流程节点 ---------- */
   touchFlow: [
     { label: '候选人筛选', state: 'done', note: 'AI评分已完成' },

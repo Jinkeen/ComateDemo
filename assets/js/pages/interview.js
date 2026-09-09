@@ -17,53 +17,142 @@
   }
 
   const els = {
-    /* ---------- 视图A：候选人列表（左侧岗位 + 右侧表格） ---------- */
+    /* ---------- 视图A：面试日程总览（顶部统计 + 左栏待邀约 + 右栏已安排） ---------- */
     list() {
-      const jobId = S.activeJob.id
-      const candidates = M.getCandidatesByJob(jobId)
-      const jobCard = job => `
-        <div class="list-card ${job.id === jobId ? 'selected' : ''}" data-job="${job.id}">
-          <div class="list-card-row">
-            <div class="list-card-main">
-              <strong>${job.title}</strong>
-              <span class="muted">${job.dept}·${job.city}</span>
+      const scheduled = M.scheduledInterviews || []
+      const scheduledCandIds = new Set(scheduled.map(s => s.candidateId))
+
+      /* 统计数据 */
+      const todayCount = scheduled.filter(s => s.date === '今天').length
+      const weekCount = scheduled.filter(s => !s.date.startsWith('下周')).length
+      const completedCount = 3 /* mock：已完成的面试 */
+
+      /* 待邀约候选人：按职位分组 */
+      const pendingByJob = M.jobs.map(job => {
+        const cands = M.getCandidatesByJob(job.id)
+          .filter(c => !scheduledCandIds.has(c.id) && c.aiInterview.status !== 'completed')
+          .sort((a, b) => b.score - a.score)
+        return { job, cands }
+      }).filter(g => g.cands.length > 0)
+
+      const pendingCount = pendingByJob.reduce((sum, g) => sum + g.cands.length, 0)
+
+      /* 左栏：待邀约候选人卡片 */
+      const pendingCandRow = c => `
+        <div class="pending-cand-row">
+          <img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}">
+          <div class="pending-cand-info">
+            <b>${c.name}</b>
+            <span class="muted tiny">${c.title} · ${c.score}%</span>
+          </div>
+          <button class="btn-mini" data-invite="${c.id}" data-job="${M.jobs.find(j => j.candidateIds.includes(c.id))?.id}">发起邀约</button>
+        </div>`
+
+      const pendingJobGroup = g => `
+        <div class="pending-job-group">
+          <div class="pending-job-title">
+            <strong>${g.job.title}</strong>
+            <span class="muted tiny">${g.cands.length}人待邀约</span>
+          </div>
+          <div class="pending-cand-list">${g.cands.map(pendingCandRow).join('')}</div>
+        </div>`
+
+      /* 右栏：已安排面试卡片 */
+      const statusLabel = s => {
+        if (s.status === 'confirmed') return '<span class="status-tag confirmed">已确认</span>'
+        if (s.status === 'pending') return '<span class="status-tag pending">待确认</span>'
+        return '<span class="status-tag done">已完成</span>'
+      }
+      const typeLabel = s => s.type === 'AI'
+        ? '<span class="type-tag ai">AI面试</span>'
+        : '<span class="type-tag human">真人面试</span>'
+
+      const interviewCard = s => {
+        const cand = M.getCandidate(s.candidateId)
+        const job = M.jobs.find(j => j.id === s.jobId)
+        return `
+        <div class="interview-card" data-interview="${s.id}">
+          <div class="interview-time">
+            <b>${s.time}</b>
+            <span class="muted tiny">${s.duration}</span>
+          </div>
+          <div class="interview-main">
+            <div class="interview-cand">
+              <img class="cand-avatar sm" src="${cand?.avatar || ''}" alt="${cand?.name || ''}">
+              <div>
+                <b>${cand?.name || '未知'}</b>
+                <span class="muted tiny">${job?.title || ''} · ${s.interviewer}</span>
+              </div>
             </div>
-            <div class="list-card-num">${job.candidateIds.length}<small>候选人</small></div>
+            <div class="interview-meta">
+              ${typeLabel(s)}
+              <span class="muted tiny">${s.format}</span>
+              ${statusLabel(s)}
+            </div>
           </div>
         </div>`
-      const aiTag = c => {
-        const st = c.aiInterview.status
-        if (st === 'completed') return `<span class="ai-tag ${c.aiInterview.type === '技能类' ? 'skill' : 'soft'}">${c.aiInterview.type} · 已完成</span>`
-        if (st === 'invited') return `<span class="ai-tag pending">已发送邀请</span>`
-        return `<span class="ai-tag none">未安排 AI 面试</span>`
       }
-      const row = c => `
-        <div class="sched-row" data-cand="${c.id}">
-          <div class="sched-name"><img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}"><b>${c.name}</b><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></div>
-          <div class="sched-info"><p>${c.title} @ ${c.company}</p><span class="muted">${c.exp} · ${c.location}</span></div>
-          <div class="sched-ai">${aiTag(c)}<span class="muted tiny">${c.aiInterview.at || '—'}</span></div>
-          <div class="sched-score"><b>${c.score}%</b><small>匹配度</small></div>
-        </div>`
+
+      const groupByDate = (items, dateLabel) => {
+        const filtered = items.filter(s => s.date === dateLabel)
+        if (filtered.length === 0) return ''
+        return `
+          <div class="interview-date-group">
+            <div class="interview-date-label">${dateLabel}</div>
+            <div class="interview-list">${filtered.map(interviewCard).join('')}</div>
+          </div>`
+      }
+
       return `
-        <div class="sched-head">
-          <div><h2>面试日程</h2><p class="muted">为候选人安排真人面试时间，支持飞书会议与日历同步</p></div>
-          <div class="sched-head-actions">
-            <input class="input search" placeholder="搜索候选人">
-            <button class="btn-ghost">筛选</button>
-            <button class="btn-primary">批量安排面试</button>
+        <div class="dash-head">
+          <div><h2>面试日程</h2><p class="muted">查看已安排的面试，或对待邀约候选人发起面试邀请</p></div>
+        </div>
+        <div class="dash-stats">
+          <div class="stat-card">
+            <div class="stat-num">${pendingCount}</div>
+            <div class="stat-label">待邀约</div>
+            <div class="stat-desc muted tiny">还未发送面试邀请</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">${todayCount}</div>
+            <div class="stat-label">今日面试</div>
+            <div class="stat-desc muted tiny">今天需要参加</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">${weekCount}</div>
+            <div class="stat-label">本周面试</div>
+            <div class="stat-desc muted tiny">本周已安排</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">${completedCount}</div>
+            <div class="stat-label">已完成</div>
+            <div class="stat-desc muted tiny">已完成的面试</div>
           </div>
         </div>
-        <div class="sched-layout">
-          <aside class="sched-left">
-            <div class="list-head"><h3>岗位列表</h3><span class="muted small">共${M.jobs.length}个职位</span></div>
-            <div class="list-scroll">${M.jobs.map(jobCard).join('')}</div>
-          </aside>
-          <section class="sched-main">
-            <div class="sched-table">
-              <div class="sched-thead"><span>候选人</span><span>背景信息</span><span>AI 面试状态</span><span style="text-align:right;">匹配度</span></div>
-              <div class="sched-tbody">${candidates.map(row).join('')}</div>
+        <div class="dash-layout">
+          <aside class="dash-left">
+            <div class="dash-col-head">
+              <h3>待邀约候选人</h3>
+              <span class="muted tiny">共${pendingCount}人</span>
             </div>
-            <div class="pager muted small">共 ${candidates.length} 位候选人 · 点击候选人安排面试</div>
+            <div class="dash-scroll">
+              ${pendingByJob.length > 0 ? pendingByJob.map(pendingJobGroup).join('') : '<div class="empty-state">暂无待邀约候选人</div>'}
+            </div>
+          </aside>
+          <section class="dash-right">
+            <div class="dash-col-head">
+              <h3>近期面试安排</h3>
+              <span class="muted tiny">共${scheduled.length}场</span>
+            </div>
+            <div class="dash-scroll">
+              ${groupByDate(scheduled, '今天')}
+              ${groupByDate(scheduled, '明天')}
+              ${groupByDate(scheduled, '周四')}
+              ${groupByDate(scheduled, '周五')}
+              ${groupByDate(scheduled, '下周一')}
+              ${groupByDate(scheduled, '下周二')}
+              ${scheduled.length === 0 ? '<div class="empty-state">暂无已安排的面试</div>' : ''}
+            </div>
           </section>
         </div>`
     },
@@ -308,6 +397,15 @@
     root.querySelectorAll('[data-job]').forEach(el => el.addEventListener('click', () => {
       const job = M.jobs.find(j => j.id === el.dataset.job)
       if (job) { S.activeJob = job; P.render() }
+    }))
+    /* 发起邀约按钮 → 邀约页 */
+    root.querySelectorAll('[data-invite]').forEach(el => el.addEventListener('click', (e) => {
+      e.stopPropagation()
+      P.activeCand = el.dataset.invite
+      const job = M.jobs.find(j => j.id === el.dataset.job)
+      if (job) S.activeJob = job
+      P.view = 'invite'
+      P.render()
     }))
     /* 候选人点击 → 邀约 */
     root.querySelectorAll('.sched-row').forEach(el => el.addEventListener('click', () => {
