@@ -63,10 +63,16 @@
       const candCard = (c) => `
         <div class="cand-row ${sel.has(c.id) ? 'checked' : ''}" data-cand="${c.id}">
           <span class="check-box">${sel.has(c.id) ? '✓' : ''}</span>
-          <img class="cand-avatar" src="${c.avatar}" alt="${c.name}">
-          <span class="cand-detail-btn" data-detail="${c.id}">详情</span>
+          <div class="cand-avatar" style="background:${c.avatarColor}">${c.avatarInitial}</div>
           <div class="cand-row-main">
-            <div class="cand-row-head"><strong>${c.name}</strong><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></div>
+            <div class="cand-row-head">
+              <strong>${c.name}</strong>
+              <span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span>
+              <span class="cand-detail-btn" data-detail="${c.id}" title="查看详情">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                详情
+              </span>
+            </div>
             <p class="muted">${c.title} @ ${c.company}</p>
             <div class="tag-row">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
           </div>
@@ -192,7 +198,7 @@
       /* 候选人只读展示：头像+姓名+信息，不可勾选 */
       const candChip = c => `
         <div class="invite-cand-chip">
-          <img src="${c.avatar}" alt="${c.name}">
+          <span class="cand-avatar sm" style="background:${c.avatarColor};width:28px;height:28px;font-size:12px;">${c.avatarInitial}</span>
           <span>${c.name}</span>
           <span class="muted" style="font-weight:400;font-size:11px;">${c.score}%</span>
         </div>`

@@ -355,7 +355,20 @@ window.COMATE_MOCK = {
   ]
 }
 
-/* 批量给候选人加头像（pravatar 真人头像库，70个循环） */
-ComateMock.candidates.forEach(function(c, i) {
-  c.avatar = 'https://i.pravatar.cc/150?img=' + ((i % 70) + 1)
+/* 批量给候选人加头像（本地生成：姓名首字+背景色，不依赖外部网络） */
+var AVATAR_COLORS = [
+  'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+  'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+  'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+  'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+  'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+  'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+  'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+  'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+  'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+  'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)'
+]
+COMATE_MOCK.candidates.forEach(function(c, i) {
+  c.avatarColor = AVATAR_COLORS[i % AVATAR_COLORS.length]
+  c.avatarInitial = c.name.charAt(0)
 })

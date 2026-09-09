@@ -39,7 +39,7 @@
       }
       const row = c => `
         <div class="sched-row" data-cand="${c.id}">
-          <div class="sched-name"><img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}"><b>${c.name}</b><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></div>
+          <div class="sched-name"><div class="cand-avatar sm" style="background:${c.avatarColor}">${c.avatarInitial}</div><b>${c.name}</b><span class="prio prio-${c.priority === '强匹配' ? 'high' : c.priority === '较匹配' ? 'mid' : 'low'}">${c.priority}</span></div>
           <div class="sched-info"><p>${c.title} @ ${c.company}</p><span class="muted">${c.exp} · ${c.location}</span></div>
           <div class="sched-ai">${aiTag(c)}<span class="muted tiny">${c.aiInterview.at || '—'}</span></div>
           <div class="sched-score"><b>${c.score}%</b><small>匹配度</small></div>
@@ -83,7 +83,7 @@
       const candRow = c => `
         <div class="invite3-row ${c.id === P.activeCand ? 'active' : ''}" data-cand="${c.id}">
           <div class="list-card-row">
-            <img class="cand-avatar sm" src="${c.avatar}" alt="${c.name}">
+            <div class="cand-avatar sm" style="background:${c.avatarColor}">${c.avatarInitial}</div>
             <div class="list-card-main"><strong>${c.name}</strong><span class="muted">${c.title}</span></div>
             <div class="list-card-score"><b>${c.score}%</b></div>
           </div>
