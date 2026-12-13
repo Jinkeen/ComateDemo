@@ -1,0 +1,71 @@
+.ev-label {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  font-size: 12px;
+}
+.ev-label select, .ev-label input, .ev-label textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #c8c7d0;
+  border-radius: 8px;
+  padding: 9px;
+  font: inherit;
+}
+.ev-role select {
+  color-scheme: dark;
+  background: #272830;
+  border-color: #464651;
+  color: white;
+}
+.ev-switch, .ev-controls { display: flex; gap: 8px; align-items: center; }
+.ev-switch { margin: 18px 0 14px; }
+.ev-role button, .ev-record button, #ev-dialog button {
+  border: 1px solid #666370;
+  background: transparent;
+  color: inherit;
+  border-radius: 9px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.ev-switch [aria-pressed="true"] { background: #ede8ff; color: #332750; }
+#ev-sources article, .ev-gap, .ev-record {
+  border-top: 1px solid #42424a;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+#ev-sources, .ev-gap, .ev-record { font-size: 13px; line-height: 1.65; }
+#ev-sources small, .ev-record small { color: #bfbacb; }
+#ev-sources details, .ev-record summary { cursor: pointer; }
+.ev-direct, .ev-related { border-radius: 3px; padding: 1px 3px; }
+.ev-direct { color: #fff; background: #6940a6; }
+.ev-related { color: #36234e; background: #dfd2f2; }
+.ev-gap p, #ev-sources p { margin: 6px 0 10px; }
+.ev-gap button { background: #e8e1fd; color: #382953; }
+.ev-record blockquote { border-left: 2px solid #9188af; margin: 8px 0; padding-left: 10px; }
+#ev-dialog {
+  width: min(30rem, calc(100% - 24px));
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: #faf9f7;
+  color: #282530;
+  box-shadow: 0 20px 80px #12101955;
+}
+#ev-dialog::backdrop { background: #17151bc2; }
+.ev-dialog-body { padding: clamp(18px, 4vw, 28px); }
+#ev-dialog header { display: flex; justify-content: space-between; align-items: center; color: #665d71; font-size: 12px; }
+#ev-dialog h2 { font-size: 22px; margin: 14px 0; }
+#ev-dialog #ev-close { border: 0; font-size: 21px; }
+#ev-thread { max-height: 32dvh; overflow: auto; }
+#ev-thread p { background: #eeeaf4; border-radius: 12px; padding: 10px 13px; margin: 6px 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6; }
+#ev-thread p:nth-child(even) { background: #fff; margin-left: 24px; }
+#ev-thread small { display: block; color: #685b7e; font-size: 11px; }
+#ev-support, #ev-status { font-size: 12px; line-height: 1.6; }
+.ev-controls { justify-content: flex-end; }
+#ev-dialog .ev-primary { color: white; background: #433567; border-color: #433567; }

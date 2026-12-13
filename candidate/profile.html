@@ -6,74 +6,173 @@
   <title>我的人才名片｜Comate AI</title>
   <link rel="stylesheet" href="../assets/css/profile.css">
   <link rel="stylesheet" href="../assets/css/profile-tweaks.css">
+  <link rel="stylesheet" href="../assets/css/candidate-evidence.css">
+  <link rel="stylesheet" href="../assets/css/career-map.css">
+  <link rel="stylesheet" href="../assets/css/career-library.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="../index.html"><span>CO</span>Comate AI</a>
     <nav><a class="active" href="profile.html">人才名片</a><a href="chat.html">AI聊聊</a><a href="journey.html">求职旅程</a></nav>
-    <button class="user-chip" type="button"><span>EL</span>Emma</button>
+    <span class="user-chip"><span>JY</span>王静怡</span>
   </header>
 
   <main class="workspace">
-    <section class="talent-column">
-      <div class="section-title"><div><span>我的人才 IP</span><h1>人才名片</h1></div><p>像经营朋友圈一样，持续更新职业形象</p></div>
-      <article class="phone-card">
-        <div class="phone-card__actions"><button id="edit-profile">编辑</button><button id="share-profile">分享名片</button></div>
-        <div class="portrait"><span>EL</span><i></i></div>
-        <span class="availability">开放 Coffee Chat</span>
-        <h2>Emma Lin</h2>
-        <p class="role">品牌增长与视觉体验负责人</p>
-        <p class="bio">10 年电商与品牌全链路经验。擅长从 0 到 1 建立品牌、跨团队推动项目，并用 AI 工作流提升内容效率。</p>
-
-        <div class="contact-strip">
-          <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4l2 5-3 2a15 15 0 0 0 5 5l2-3 5 2v4c0 1-1 2-2 2C9 21 3 15 2 7c0-1 1-2 2-2Z"/></svg><span>联系方式</span></a>
-          <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-5 9 5-9 5-9-5Zm4 3v4c3 2 7 2 10 0v-4"/></svg><span>学历</span></a>
-          <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>上海</span></a>
+      <section id="career-map" class="atlas" aria-labelledby="map-title">
+        <header class="atlas-head">
+          <div><span class="eyebrow">SKILL ATLAS</span><h1 id="map-title">我的职业全景</h1></div>
+          <div class="map-controls"><button type="button" id="map-ai">✧ AI 提取能力</button></div>
+        </header>
+        <div class="atlas-bar">
+          <span id="map-stats"></span>
+          <div class="atlas-switch" role="group" aria-label="职业全景显示方式">
+            <button type="button" id="map-graph" aria-pressed="true">能力星图</button>
+            <button type="button" id="map-list" aria-pressed="false">能力列表</button>
+          </div>
         </div>
-        <div class="profile-tabs"><button class="active" data-tab="intro">个人介绍</button><button data-tab="projects">项目经历</button></div>
+        <div id="map-canvas" role="group" aria-label="选择一项能力，查看相关项目"></div>
+        <div class="atlas-key"><span>圆越大，关联项目越多</span><span>连线表示在同一项目中使用</span></div>
+        <div id="map-discovery"></div>
+
+        <p id="map-msg" role="status"></p>
+      </section>
+
+    <section class="talent-column" aria-labelledby="view-heading">
+      <header class="view-head">
+        <h2 id="view-heading">换个视角看我</h2>
+        <select id="ev-job" aria-label="目标岗位"></select>
+      </header>
+      <article class="phone-card" aria-label="动态名片预览">
+        <header class="preview-header"><span>动态名片预览</span><button type="button" id="share-profile">复制作品集链接</button></header>
+        <div class="preview-id">
+          <div class="portrait"><span>JY</span><i></i></div>
+          <div><h2>王静怡</h2><div class="preview-role" id="preview-role"></div></div>
+        </div>
+        <p class="preview-education">香港城市大学 · 人机交互硕士在读</p>
+        <div id="preview-skills" class="preview-tags"></div>
+        <div class="preview-traits">
+          <div class="trait-head"><h3>冰山下的我</h3><span>AI 聊聊 · 示例</span></div>
+          <div id="trait-buttons" class="preview-tags" role="group" aria-label="性格标签"></div>
+          <p id="trait-quote" aria-live="polite"></p>
+        </div>
+        <div id="preview-stories" aria-live="polite"></div>
+        <div id="preview-materials"></div>
+        <details class="preview-more">
+          <summary>查看完整资料与岗位依据</summary>
+        <div class="profile-tabs"><button class="active" data-tab="intro">个人介绍</button><button data-tab="projects">项目经历</button><button data-tab="role">按岗位看我</button></div>
+        <section class="profile-tab ev-role" data-panel="role" aria-label="按岗位看我">
+          <div class="mini-heading"><div><span>目标岗位预览</span><h3>哪些经历能说明我的能力？</h3></div></div>
+          <label class="ev-label">岗位要求 · 按优先级<select id="ev-need"></select></label>
+          <div class="ev-switch" aria-label="显示方式"><button data-view="heat">原文高亮</button><button data-view="card">证据短卡</button></div>
+          <div id="ev-sources"></div>
+          <div class="ev-gap"><strong>值得补充的一件事</strong><p id="ev-gap"></p><button id="ev-start">和 AI 聊聊这段经历</button></div>
+        </section>
 
         <section class="profile-tab is-visible" data-panel="intro">
-          <div class="mini-heading"><div><span>AI 眼中的你 · 持续更新</span><h3>我的能力拼图</h3></div><button id="manage-tags">调整</button></div>
-          <div class="compact-row"><small>能力关键词</small><div class="inline-chips"><span>品牌 0 到 1</span><span>电商增长</span><span class="green">视觉策略</span><span class="green">AI 工作流</span><span class="orange">高开放性</span><span class="orange">善于共创</span></div></div>
-          <div class="compact-row achievements"><small>荣誉与成就</small><div class="achievement-line"><span>🏆 年度品牌创新奖</span><span>⭐ 双十一男装 TOP 1</span><span>⚡ AI 增效先锋</span></div></div>
-          <div class="compact-row social-footprints"><small>数字足迹</small><div class="social-links"><a class="social-link xhs" href="https://www.xiaohongshu.com/" target="_blank" rel="noreferrer"><i>小</i><span><strong>小红书 · Emma的增长手记</strong><em>品牌案例与 AI 提效分享</em></span><b>↗</b></a><a class="social-link github" href="https://github.com/" target="_blank" rel="noreferrer"><i>GH</i><span><strong>GitHub · emma-lin</strong><em>AI 工作流与提示词项目</em></span><b>↗</b></a></div></div>
+          <div class="mini-heading"><div><span>来自项目经历</span><h3>我的能力拼图</h3></div><button id="manage-tags">查看全部</button></div>
+          <div id="ev-insights"></div>
+          <div class="compact-row"><small>能力关键词</small><div class="inline-chips" id="skill-highlights"></div></div>
+          <div class="compact-row achievements"><small>荣誉与成就</small><div class="achievement-line" id="all-awards"></div></div>
+          <div class="compact-row"><small>教育背景</small><div class="edu-summary">香港城市大学 · 人机交互硕士<br>武汉工程大学 · 数字媒体技术本科</div></div>
         </section>
 
-        <section class="profile-tab" data-panel="projects">
+        <section class="profile-tab" data-panel="projects" id="my-projects">
           <div class="mini-heading"><div><span>代表经历</span><h3>项目成果</h3></div><button id="add-project">添加</button></div>
-          <button class="project-item" data-project="双十一品牌增长项目" data-result="核心品类成交额同比增长 42%">
-            <div class="project-top"><small>2025 · 项目负责人</small><i>编辑</i></div><strong>双十一品牌增长项目</strong>
-            <p><b>挑战</b> 核心品类增长放缓，年轻用户对品牌认知不足。</p><p><b>行动</b> 重构人群策略与视觉表达，协同商品、投放和内容团队完成全链路落地。</p><p class="project-result"><b>结果</b> 核心品类成交额同比增长 42%，活动素材点击率提升 31%。</p>
-          </button>
-          <button class="project-item" data-project="AI 内容生产工作流" data-result="内容交付周期缩短 60%">
-            <div class="project-top"><small>2026 · 发起人与推动者</small><i>编辑</i></div><strong>AI 内容生产工作流</strong>
-            <p><b>挑战</b> 多渠道内容需求密集，团队重复劳动和沟通成本较高。</p><p><b>行动</b> 搭建从洞察、脚本到视觉初稿的 AI 工作流，并推动 12 人团队采用。</p><p class="project-result"><b>结果</b> 内容交付周期缩短 60%，每月节省约 80 小时重复工作。</p>
-          </button>
         </section>
+
+        </details>
       </article>
     </section>
 
-    <section class="companion-column">
+    <section class="library atlas" id="career-library" aria-labelledby="library-title">
+      <header class="atlas-head">
+        <h2 id="library-title">我的职业素材库</h2>
+        <button type="button" id="map-add">＋ 新增</button>
+      </header>
+      <div id="library-tabs" role="group" aria-label="按类型查看素材"></div>
+      <p id="library-status" role="status"></p>
+        <section class="atlas-detail" id="library-projects" aria-labelledby="map-focus">
+          <div class="atlas-head"><h3 id="map-focus" tabindex="-1" aria-live="polite"></h3><button id="map-reset" type="button">全部项目</button></div>
+          <div id="map-projects"></div>
+        </section>
+
+      <div id="material-list" hidden></div>
+    </section>
+      <details class="atlas-more"><summary>求职动态与今日建议</summary>
       <article class="progress-card">
-        <header><div><span class="eyebrow">新的进展</span><h2>有好消息正在靠近</h2></div><time>10 分钟前</time></header>
-        <div class="progress-main"><div class="company-logo">S</div><div><strong>星川科技发来了线上测评</strong><p>AI 品牌增长负责人 · 建议今天 18:00 前完成</p></div><button>查看详情</button></div>
-        <div class="progress-flow"><span class="done">已投递</span><i></i><span class="done">已查看</span><i></i><span class="current">线上测评</span><i></i><span>面试</span></div>
+        <header><div><span class="eyebrow">求职旅程</span><h2>准备下一场面试</h2></div></header>
+        <p>在求职旅程中查看投递与面试进度。<a href="journey.html">查看旅程 ↗</a></p>
       </article>
 
       <article class="chat-card">
-        <header><div class="ai-avatar">CO<i></i></div><div><h2>今日求职搭子</h2><p>我在这里，陪你把下一步想清楚</p></div><span class="online">在线</span></header>
+        <header><div class="ai-avatar">CO<i></i></div><div><h2>今日求职搭子</h2><p>我在这里，陪你把下一步想清楚</p></div><span class="online">示例</span></header>
         <div class="chat-stream" id="chat-stream">
-          <div class="message ai"><span>CO</span><div><p>早上好 Emma。星川科技刚刚发来了线上测评，这是一个不错的进展。</p><p>结合你的人才画像，我建议今天先完成测评，再把“AI 内容工作流”项目置顶。这样会更贴合他们正在寻找的方向。</p><small>09:32</small></div></div>
-          <div class="daily-hint"><span>今日职业签</span><strong>适合主动展示跨界能力</strong><small>幸运方向：AI × 品牌增长</small></div>
+          <div class="message ai"><span>CO</span><div><p>静怡，今天想聊哪段项目？试试把 CoMate 和 PicTale 放在一起，讲讲你怎么把复杂任务拆成用户愿意走完的流程。</p></div></div>
+          <div class="daily-hint"><span>今日职业签</span><strong>从一处用户体验的改变讲起</strong><small>AI 产品 × 交互设计</small></div>
         </div>
         <div class="quick-prompts" aria-label="推荐问题"><button data-prompt="今天我最值得做什么？">今天我最值得做什么？</button><button data-prompt="哪些岗位更适合我？">哪些岗位更适合我？</button><button data-prompt="帮我优化项目表达">帮我优化项目表达</button><button data-prompt="我有点面试焦虑">我有点面试焦虑</button></div>
         <form class="chat-input" id="chat-form"><button type="button" aria-label="语音">◉</button><input id="chat-text" placeholder="和我聊聊你的求职困惑…" autocomplete="off"><button class="send" type="submit">发送</button></form>
       </article>
-    </section>
+      </details>
   </main>
 
-  <div class="modal" id="project-modal" aria-hidden="true"><form class="modal-card" id="project-form"><button class="modal-close" type="button">×</button><span class="eyebrow">更新人才名片</span><h2>编辑项目经历</h2><label>项目名称<input id="project-name" required></label><label>项目成果<textarea id="project-result" rows="4" required></textarea></label><button class="primary full" type="submit">保存修改</button></form></div>
-  <div class="toast" id="toast">名片链接已复制</div>
+  <dialog id="material-modal" aria-labelledby="material-heading">
+    <form id="material-form">
+      <button class="modal-close" type="button" aria-label="关闭素材编辑">×</button>
+      <span class="eyebrow">我的职业素材库</span>
+      <h2 id="material-heading"></h2>
+      <label>素材类别<select id="material-type"></select></label>
+      <label><span id="title-hint">标题</span><input id="material-title" maxlength="64" required></label>
+      <label id="link-field">链接<input id="material-link" type="url" placeholder="https://" maxlength="1000"></label>
+      <label><span id="note-hint">补充说明（选填）</span><textarea id="material-note" rows="3" maxlength="260"></textarea></label>
+      <label>展示岗位<select id="material-role"></select></label>
+      <label class="visibility"><input type="checkbox" id="material-public">在动态名片中展示</label>
+      <p id="material-error" role="alert"></p>
+      <div class="project-actions"><button type="button" id="material-delete">删除素材</button><button class="primary">保存素材</button></div>
+    </form>
+  </dialog>
+  <dialog id="project-modal" aria-labelledby="project-heading">
+    <form id="project-form">
+      <button class="modal-close" type="button" aria-label="关闭">×</button>
+      <span class="eyebrow">我的职业全景</span><h2 id="project-heading">添加项目</h2>
+      <label>项目名称<input id="project-name" required maxlength="56"></label>
+      <label>我做了什么<textarea id="project-action" rows="3" maxlength="450" required></textarea></label>
+      <label>项目成果<textarea id="project-result" rows="2" maxlength="300" required></textarea></label>
+      <label>用到的能力<input id="project-skills" placeholder="用逗号分隔，例如：品牌策略，用户研究" maxlength="180" required></label>
+      <div id="skill-options" aria-label="快捷选择能力"></div>
+      <small>点击已有能力，或自行输入。每项最多 12 个字，每个项目最多 8 项。仅保存在本机。</small>
+      <p id="project-error" role="alert"></p>
+      <div class="project-actions"><button type="button" id="project-remove">删除项目</button><button class="primary">保存并更新星图</button></div>
+    </form>
+  </dialog>
+  <dialog id="skills-review" aria-labelledby="skill-heading">
+    <header><span class="eyebrow">DEEPSEEK</span><button id="ai-close" aria-label="关闭提取窗口" type="button">×</button></header>
+    <h2 id="skill-heading">从项目里发现能力</h2>
+    <div id="ai-stage"></div>
+    <p id="ai-status" role="status"></p>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
   <script src="../assets/js/features/candidate/profile-page.js"></script>
+  <script src="../assets/js/features/candidate/career-projects.js"></script>
+  <script src="../assets/js/features/candidate/skill-extraction.js"></script>
+  <dialog id="ev-dialog" aria-labelledby="ev-heading">
+    <div class="ev-dialog-body">
+      <header><span>AI 聊聊 · 本地文本演示</span><button id="ev-close" aria-label="关闭对话">×</button></header>
+      <h2 id="ev-heading">补一块能力拼图</h2>
+      <div id="ev-thread" role="log" aria-live="polite"></div>
+      <form id="ev-form">
+        <label class="ev-label">说说当时的经历<textarea id="ev-answer" maxlength="600" required rows="3"></textarea></label>
+        <div class="ev-controls"><button type="button" id="ev-example">填入示例</button><button class="ev-primary">发送回答</button></div>
+      </form>
+      <section id="ev-review" hidden><label class="ev-label">名片上的描述，可修改<input id="ev-summary" maxlength="100" required></label><p id="ev-support"></p>
+        <div class="ev-controls"><button id="ev-discard">放弃草稿</button><button class="ev-primary" id="ev-save">确认加入能力拼图</button></div>
+      </section>
+      <p id="ev-status" role="status"></p>
+    </div>
+  </dialog>
+  <script src="../assets/js/services/candidate-evidence.js"></script>
+  <script src="../assets/js/features/candidate/evidence-page.js"></script>
+  <script src="../assets/js/features/candidate/career-library.js"></script>
+  <script src="../assets/js/features/candidate/career-map.js"></script>
 </body>
 </html>
