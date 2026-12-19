@@ -7,6 +7,7 @@
   let active,available,phase='idle';
   function show(view){
     for(const id of ['home','call','result','notes'])$(id).hidden=view!==id;
+    $('privacy').open=false;
     stopPreview();
     document.body.classList.toggle('live',view==='call');
     document.querySelector('header').hidden=view==='call';
@@ -38,46 +39,61 @@
     preview.controller.abort();
     preview.audio.close().catch(()=>{});
     preview=null;
-    if($('connection').textContent.includes('试听中')||$('connection').textContent.includes('正在合成'))$('connection').textContent='龙安灵心 v3.1 · 百炼合成 AI 回复，工作摘录经你同意才分享。';
+    $('preview-state').textContent='';
     $('preview').textContent='试听龙安灵心';
   }
   $('preview').onclick=async()=>{
     if(preview){stopPreview();return;}
     const current=preview={audio:new AudioContext(),controller:new AbortController()};
     $('preview').textContent='停止试听';
-    $('connection').textContent='正在合成试听语音…';
+    $('preview-state').textContent='正在准备试听…';
     try{
       await current.audio.resume();
       await window.playLingxin(current.audio,'preview',current.controller.signal,()=>{
-        $('connection').textContent='龙安灵心 v3.1 · 试听中';
+        $('preview-state').textContent='试听中';
       });
-      $('connection').textContent='龙安灵心 v3.1 · 试听结束';
     }catch{
-      if(preview===current)$('connection').textContent='试听失败，请检查百炼北京地域密钥、业务空间和网络。';
+      if(preview===current){
+        stopPreview();
+        $('preview-state').textContent='暂时无法试听，请稍后再试。';
+      }
     }finally{if(preview===current)stopPreview();}
   };
+  const privacy=$('privacy');
+  privacy.ontoggle=()=>{if(!privacy.open)stopPreview();};
+  document.addEventListener('click',event=>{
+    if(privacy.open && !privacy.contains(event.target))privacy.open=false;
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && privacy.open){
+      privacy.open=false;
+      privacy.querySelector('summary').focus();
+    }
+  });
   async function status(){
-    if(location.protocol!=='file:'){
-      try{
-        const response=await fetch('/api/chat/status',{signal:AbortSignal.timeout(4000)});
-        const info=await response.json();
-        if(info.voice)available=info;
-      }catch{}
-    }
-    $('local').hidden=!!available;
-    if(!available){$('connection').textContent='请运行项目中的 start-chat.cmd，使用本机语音页。';return;}
-    $('preview').hidden=!available.lingxin || !window.AudioContext;
-    $('voice-state').textContent=available.lingxin?'只有需要朗读的 AI 回复和语气指令会交给阿里云百炼合成语音。试听使用固定短句。':'启用龙安灵心：在项目 .env 配置 DASHSCOPE_API_KEY 后刷新。如使用业务空间专属域名，请同时设置 DASHSCOPE_WORKSPACE_ID。';
-    if(!available.assistant){$('connection').textContent='请在本机服务配置 DeepSeek 密钥后刷新。';return;}
-    if(!navigator.mediaDevices?.getUserMedia || (!available.lingxin && !window.speechSynthesis) || !window.AudioWorkletNode ||
-       (!available.local && !window.SpeechRecognition && !window.webkitSpeechRecognition)){
-      $('connection').textContent='请用电脑上的 Chrome 或 Edge 打开本机语音页。';return;
-    }
-    $('start').disabled=false;
-    $('connection').textContent=available.lingxin?'龙安灵心 v3.1 · 百炼合成 AI 回复，工作摘录经你同意才分享。':'系统音色 · 龙安灵心尚未配置，详见语音与隐私。';
-    $('web-state').textContent=available.web?'搜索已接入 Tavily 和 GitHub。':'可查 GitHub 开源项目。通用网页搜索暂未配置。';
+    if(location.protocol==='file:')return;
+    try{
+      const response=await fetch('/api/chat/status',{signal:AbortSignal.timeout(4000)});
+      if(!response.ok)return;
+      const info=await response.json();
+      if(!info.voice)return;
+      $('preview').hidden=!info.lingxin || !window.AudioContext;
+      $('voice-state').textContent=info.lingxin?'需要朗读的 AI 回复和语气指令会交给阿里云百炼合成语音。试听使用固定短句。':'AI 回复使用系统音色朗读。';
+      $('web-state').textContent=info.web?'搜索使用 Tavily 和 GitHub。':'搜索范围为 GitHub 开源项目。';
+      return info;
+    }catch{return;}
   }
-  status();
+  const initialStatus=status();
+  async function connect(){
+    available=await status();
+    if(available)return;
+    // A standalone file cannot access the microphone service's same-origin APIs.
+    // Check reachability only after a tap, before leaving the current page.
+    const origin='http://127.0.0.1:8798';
+    if(location.origin===origin)throw Error();
+    await fetch(origin+'/api/chat/status',{mode:'no-cors',signal:AbortSignal.timeout(3000)});
+    location.assign(origin+'/candidate/chat.html');
+  }
   async function post(path,body,signal,ms=34000){
     const response=await fetch('/api/chat/'+path,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body),signal:AbortSignal.any([signal,AbortSignal.timeout(ms)])});
@@ -118,6 +134,25 @@
     s.voice.close();
   }
   $('start').onclick=async()=>{
+    $('connection').textContent='';
+    $('start').disabled=true;
+    $('start-label').textContent='连接中…';
+    try{
+      available=await initialStatus;
+      if(!available?.assistant)await connect();
+      if(!available || $('home').hidden)return;
+      if(!available.assistant)throw Error();
+    }catch{
+      $('connection').textContent='语音暂时连不上，稍后再试一次吧。';
+      return;
+    }finally{
+      $('start').disabled=false;
+      $('start-label').textContent='开始聊聊';
+    }
+    if(!navigator.mediaDevices?.getUserMedia || (!available.lingxin && !window.speechSynthesis) || !window.AudioWorkletNode ||
+       (!available.local && !window.SpeechRecognition && !window.webkitSpeechRecognition)){
+      $('connection').textContent='当前浏览器不支持语音，请用 Chrome 或 Edge 试试。';return;
+    }
     const s=active={turns:[],links:new Map(),start:Date.now()};
     s.voice=createVoiceCall({local:available.local,lingxin:available.lingxin,phase:setPhase,level,
       onText:text=>answer(s,text),onError:message=>{$('problem').textContent=message;}});

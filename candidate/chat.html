@@ -3,35 +3,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AI 聊聊｜Comate AI</title>
+  <title>AI 聊聊｜CoMate AI</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/css/chat.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="../index.html"><span>CO</span>Comate AI</a>
-    <nav><a href="profile.html">人才名片</a><a aria-current="page" href="chat.html">AI 聊聊</a><a href="journey.html">求职旅程</a></nav>
-    <span class="user-chip"><span>JY</span>王静怡</span>
+  <header class="topbar cm-topbar cm-topbar-dark">
+    <a class="brand" href="../index.html" aria-label="CoMate 首页"><span aria-hidden="true">CO</span>CoMate AI</a>
+    <nav aria-label="候选人导航"><a href="profile.html">人才名片</a><a aria-current="page" href="chat.html">AI 聊聊</a><a href="journey.html">求职旅程</a></nav>
+    <span class="user-chip"><span data-avatar>JY</span>王静怡</span>
   </header>
-  <main>
-    <section class="glass" id="home">
-      <button class="history" id="history">我的手记</button>
+  <main class="chat">
+    <section id="home" aria-labelledby="chat-title">
       <div class="orb" aria-hidden="true"></div>
-      <h1>今天，想聊点什么？</h1>
-      <p class="sub">面试没说完的话，或是刚发生的小事，随你聊。</p>
-      <button class="primary" id="start" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3l2 5-2 2a14 14 0 0 0 6 6l2-2 5 2v3a2 2 0 0 1-2 2C10 20 4 14 3 5a2 2 0 0 1 2-2Z"/></svg>
-        <span id="start-label">开始语音聊天</span>
+      <h1 id="chat-title">今天想聊点什么？</h1>
+      <button class="primary" id="start" aria-describedby="connection">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-13v8m4.5-6v4"/></svg>
+        <span id="start-label">开始聊聊</span>
       </button>
-      <div><button id="preview" hidden>试听龙安灵心</button></div>
-      <p class="notice" id="connection" role="status">正在连接本机服务…</p>
-      <a id="local" href="http://127.0.0.1:8798/candidate/chat.html" hidden>打开本机语音页 ↗</a>
-      <details id="privacy"><summary>语音与隐私</summary>
-        <p>开始后，浏览器可能在线转写语音。浏览器识别不可用时可切换到本机 Windows 转写。文字交给 DeepSeek 对话和整理小结。搜索只发送公共关键词，CoMate 不保存录音。</p>
-        <p>工作经历摘录只有在你预览并同意后才写入本机招聘 Excel。你可以直接结束，不分享。</p>
-        <p id="voice-state"></p>
-        <p id="web-state"></p>
-      </details>
+      <p class="notice" id="connection" role="status"></p>
+      <div class="chat-tools">
+        <button id="history" aria-label="我的手记" title="我的手记">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 3v18m4-13h4m-4 4h3"/></svg>
+        </button>
+        <details id="privacy">
+          <summary aria-label="语音与隐私" title="语音与隐私">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+          </summary>
+          <div class="privacy-info">
+            <h2>语音与隐私</h2>
+            <p>CoMate 不保存录音。浏览器可能在线转写语音，识别失败时可切换到 Windows 本机转写。对话文字交给 DeepSeek 回复和整理，搜索只发送公共关键词。</p>
+            <p>私人手记仅保存在当前浏览器。工作经历摘录经你预览并同意后，才会写入本机招聘 Excel。你可以不分享。</p>
+            <p id="voice-state"></p>
+            <p id="web-state"></p>
+            <button id="preview" hidden>试听龙安灵心</button>
+            <p id="preview-state" role="status"></p>
+          </div>
+        </details>
+      </div>
     </section>
 
     <section id="call" aria-label="语音通话" hidden>
@@ -40,6 +50,7 @@
         <button class="orb" id="interrupt" aria-label="打断回复，继续说话" disabled></button>
         <div id="meter" role="meter" aria-label="麦克风音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
       </div>
+      <div id="trouble" hidden><p id="problem" role="alert"></p><button id="retry">重试</button></div>
       <div class="controls">
         <button id="mute" aria-label="静音" title="静音" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/><path id="slash" d="M3 3l18 18"/></svg>
@@ -48,11 +59,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15v-2c1-5 19-5 20 0v2a1 1 0 0 1-1 1h-4l-1-4H8l-1 4H3a1 1 0 0 1-1-1Z"/></svg>
         </button>
       </div>
-      <div id="trouble" hidden><p id="problem" role="alert"></p><button id="retry">重试</button></div>
     </section>
 
-    <section id="result" class="glass" hidden>
-      <div class="bar"><span>通话手记</span><button id="done">完成</button></div>
+    <section id="result" class="journal" aria-labelledby="result-title" hidden>
+      <div class="bar"><h1 id="result-title">通话手记</h1><button id="done">完成</button></div>
       <div id="insight" role="status"></div>
       <button id="retry-summary" hidden>重新整理</button>
       <div id="sources"></div>
@@ -60,18 +70,19 @@
       <details id="approval" hidden>
         <summary id="review-title"></summary>
         <div id="review"></div>
-        <p>仅将以上自述、代号、时间和轮次写入本机招聘 Excel。不会提交私人手记。</p>
+        <p>本机招聘 Excel 只接收以上摘录、代号、时间和轮次。私人手记不会分享。</p>
         <label><input type="checkbox" id="consent">我同意分享以上全部摘录</label>
         <button class="primary" id="submit" disabled>确认分享</button>
         <p id="save-state" role="status"></p>
       </details>
     </section>
-    <section id="notes" class="glass" hidden>
-      <div class="bar"><h2>我的手记</h2><button id="close-notes">返回</button></div>
+    <section id="notes" class="journal" aria-labelledby="notes-title" hidden>
+      <div class="bar"><h1 id="notes-title">我的手记</h1><button id="close-notes">返回</button></div>
       <div id="entries"></div>
       <button id="clear">清空本机手记</button>
     </section>
   </main>
+  <script src="../assets/js/features/candidate/avatar.js"></script>
   <script src="../assets/js/features/candidate/chat-playback.js"></script>
   <script src="../assets/js/features/candidate/chat-voice.js"></script>
   <script src="../assets/js/features/candidate/chat-page.js"></script>

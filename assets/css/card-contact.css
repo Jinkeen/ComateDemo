@@ -5,8 +5,11 @@
   fill:none; stroke:white; stroke-width:1.8; background:#20314a; border:2px solid white;
 }
 .fingerprint-avatar:hover svg {background:#165dcf}
-[data-avatar] img,#avatar-preview img {display:block; width:100%; height:100%; border-radius:50%; object-fit:cover}
-.card-note {margin:0 5.7cqi; padding:4cqi 0 5.2cqi; border-top:1px solid #e8ecf2}
+.note-tools {position:relative; margin:0 5.7cqi; border-top:1px solid var(--cm-line); padding:6px 0}
+.note-tools #notes-open {position:absolute; right:0; top:6px; background:none; padding:0; font-size:13px; color:var(--cm-accent); min-height:44px}
+.note-tools summary {font-size:14px; font-weight:600; line-height:44px; width:fit-content}
+.card-note {padding:0 0 16px}
+.card-note small {display:block; margin-bottom:8px; color:var(--cm-muted); font-size:12px}
 .note-heading,.avatar-actions,.card-modal header,.library-actions {
   display:flex; align-items:center; justify-content:space-between; gap:10px;
 }
@@ -41,7 +44,7 @@
 .avatar-options {text-align:center; padding-top:24px}
 #avatar-preview {
   width:128px; aspect-ratio:1; margin:0 auto 12px; display:grid; place-items:center; border-radius:50%;
-  color:#fff; background:linear-gradient(150deg,#79adff,#215ac9); font-size:42px; font-weight:600;
+  color:#fff; background:var(--cm-avatar); font-size:42px; font-weight:600;
 }
 .avatar-options small {display:block; color:#54647d; font-size:12px; line-height:1.5}
 .avatar-actions {margin-top:20px; border-top:1px solid #e9edf2; padding-top:15px}
@@ -55,20 +58,14 @@
 .library-actions button:hover {text-decoration:underline}
 #notes-count {font-variant-numeric:tabular-nums; color:#145acd; font-weight:600}
 @media (max-width:680px) {
-  html {scroll-padding-bottom:86px}
-  .topbar nav {transition:transform .15s}
-  body:has(.card-note textarea:focus) .topbar nav {transform:translateY(calc(100% + 18px))}
   .card-note {scroll-margin-bottom:18px}
   .library-actions {gap:12px}
   .preview-more {padding-inline:13px}
   .preview-more .view-head {gap:6px}
 }
-@media (prefers-reduced-motion:reduce) {
-  .topbar nav {transition:none}
-}
 #card-share {
   margin-left:auto; flex:none; display:flex; align-items:center; justify-content:center; gap:5px;
-  padding:0 13px; min-height:40px; color:#174ea6; background:#edf4ff; font-size:13px; font-weight:600; border-radius:22px;
+  padding:0 13px; min-height:40px; color:#174ea6; background:#edf2ff; font-size:13px; font-weight:600; border-radius:10px;
 }
 #card-share:hover {background:#dfeafa}
 #card-share:disabled {cursor:wait; opacity:.6}
@@ -95,7 +92,7 @@
   .note-editor button,.avatar-actions button {min-height:44px; min-width:44px}
 }
 @container (max-width:390px) {
-  #card-share {width:40px; padding:0}
+  #card-share {width:44px; padding:0}
   #card-share span {display:none}
 }
 @container (max-width:330px) {

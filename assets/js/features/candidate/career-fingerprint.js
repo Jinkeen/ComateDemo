@@ -58,6 +58,7 @@ function renderCareerFingerprint(projects, groups, normalize) {
 
   $('fingerprint-stats').textContent = projects.length + ' 个项目 · ' + total + ' 项能力';
   host.replaceChildren();
+  host.setAttribute('aria-label', '职业指纹');
   if (!total) {
     const add = node('button', '添加一段项目经历，生成职业指纹', 'fingerprint-empty');
     add.type = 'button';
@@ -95,8 +96,7 @@ function renderCareerFingerprint(projects, groups, normalize) {
     }
   }
   host.append(svg);
-  const note = node('p', total + ' 条纹路，分别对应 ' + total + ' 项能力', 'fingerprint-caption');
-  host.append(note);
+  host.setAttribute('aria-label', '职业指纹，每条纹路对应一项能力。共 ' + total + ' 项。');
 
   // Perturb concentric ovals with smooth harmonics. The open seams vary with
   // the skill and its project IDs so redrawing the same data needs no randomness.

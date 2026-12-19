@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的人才名片｜Comate AI</title>
+  <title>人才名片｜CoMate AI</title>
   <link rel="stylesheet" href="../assets/css/profile.css">
-  <link rel="stylesheet" href="../assets/css/profile-tweaks.css">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/candidate-evidence.css">
   <link rel="stylesheet" href="../assets/css/career-map.css">
   <link rel="stylesheet" href="../assets/css/career-fingerprint.css">
@@ -13,31 +13,30 @@
   <link rel="stylesheet" href="../assets/css/card-contact.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="../index.html"><span>CO</span>Comate AI</a>
-    <nav><a class="active" href="profile.html">人才名片</a><a href="chat.html">AI聊聊</a><a href="journey.html">求职旅程</a></nav>
+  <header class="topbar cm-topbar">
+    <a class="brand" href="../index.html" aria-label="CoMate 首页"><span aria-hidden="true">CO</span>CoMate AI</a>
+    <nav aria-label="候选人导航"><a aria-current="page" href="profile.html">人才名片</a><a href="chat.html">AI 聊聊</a><a href="journey.html">求职旅程</a></nav>
     <span class="user-chip"><span data-avatar>JY</span>王静怡</span>
   </header>
 
   <main class="workspace">
-      <section id="career-map" class="atlas" aria-labelledby="map-title">
-        <header class="atlas-head">
-          <div><span class="eyebrow">SKILL ATLAS</span><h1 id="map-title">我的职业全景</h1></div>
-          <div class="map-controls"><button type="button" id="map-ai">✧ AI 提取能力</button></div>
-        </header>
-        <div class="atlas-bar">
-          <span id="map-stats"></span>
-          <div class="atlas-switch" role="group" aria-label="职业全景显示方式">
-            <button type="button" id="map-graph" aria-pressed="true">能力星图</button>
-            <button type="button" id="map-list" aria-pressed="false">能力列表</button>
-          </div>
+    <section id="career-map" class="atlas" aria-labelledby="map-title">
+      <header class="atlas-head">
+        <h1 id="map-title">能力图谱</h1>
+        <div class="atlas-switch" role="group" aria-label="查看能力">
+          <button type="button" id="map-graph" aria-pressed="true">星图</button>
+          <button type="button" id="map-list" aria-pressed="false">列表</button>
         </div>
-        <div id="map-canvas" role="group" aria-label="选择一项能力，查看相关项目"></div>
-        <div class="atlas-key"><span>圆越大，关联项目越多</span><span>连线表示在同一项目中使用</span></div>
-        <div id="map-discovery"></div>
-
-        <p id="map-msg" role="status"></p>
-      </section>
+        <button type="button" id="map-ai" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9ZM19 1v6m-3-3h6"/></svg>
+          AI 提取
+        </button>
+      </header>
+      <div id="map-canvas" role="group" aria-label="选择一项能力，查看相关项目"></div>
+      <div class="atlas-key"><span>关联项目数</span><span>同一项目用到的能力</span></div>
+      <div id="map-discovery"></div>
+      <p id="map-msg" role="status"></p>
+    </section>
 
     <section class="talent-column" aria-label="电子名片">
       <article class="fingerprint-card" aria-labelledby="card-name">
@@ -56,66 +55,63 @@
           </button>
         </header>
         <div class="fingerprint-heading">
-          <h3>我的能力拼图</h3><span id="fingerprint-stats"></span>
+          <h3>职业指纹</h3><span id="fingerprint-stats"></span>
         </div>
         <div id="career-fingerprint" role="group" aria-label="职业指纹"></div>
         <section class="owner-contact" aria-labelledby="contact-heading">
           <div class="note-heading">
             <h3 id="contact-heading">联系我</h3>
-            <button id="edit-contact" type="button" aria-haspopup="dialog">＋ 添加我的联系方式</button>
+            <button id="edit-contact" type="button" aria-haspopup="dialog">添加联系方式</button>
           </div>
           <div id="contact-list"></div>
         </section>
-        <form class="card-note" id="card-note" aria-labelledby="note-heading" autocomplete="off">
-          <div class="note-heading">
-            <h3 id="note-heading">给我留言</h3>
-            <small id="note-scope">仅保存在当前浏览器</small>
-          </div>
-          <div class="note-editor">
-            <textarea id="note-body" rows="2" required maxlength="500" aria-label="留言内容" aria-describedby="note-scope" placeholder="有什么想一起聊聊的？"></textarea>
-            <button type="submit" aria-label="提交留言">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
-            </button>
-          </div>
-          <p id="note-status" role="status"></p>
-        </form>
+        <div class="note-tools">
+          <button type="button" id="notes-open" aria-haspopup="dialog">本机留言<span id="notes-count"></span></button>
+          <details>
+            <summary>写留言</summary>
+            <form class="card-note" id="card-note" aria-label="留言" autocomplete="off">
+              <small id="note-scope">仅保存在当前浏览器</small>
+              <div class="note-editor">
+                <textarea id="note-body" rows="2" required maxlength="500" aria-label="留言内容" aria-describedby="note-scope" placeholder="有什么想一起聊聊的？"></textarea>
+                <button type="submit" aria-label="提交留言">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+                </button>
+              </div>
+              <p id="note-status" role="status"></p>
+            </form>
+          </details>
+        </div>
       </article>
     </section>
 
     <section class="library atlas" id="career-library" aria-labelledby="library-title">
       <header class="atlas-head">
-        <h2 id="library-title">我的职业素材库</h2>
+        <h2 id="library-title">素材库</h2>
         <div class="library-actions">
           <button type="button" id="preview-job" aria-haspopup="dialog">岗位预览</button>
-          <button type="button" id="notes-open" aria-haspopup="dialog">本机留言<span id="notes-count"></span></button>
           <button type="button" id="map-add">＋ 新增</button>
         </div>
       </header>
       <div id="library-tabs" role="group" aria-label="按类型查看素材"></div>
       <p id="library-status" role="status"></p>
-        <section class="atlas-detail" id="library-projects" aria-labelledby="map-focus">
+        <section class="atlas-detail" id="library-projects" aria-label="项目经历">
           <div class="atlas-head"><h3 id="map-focus" tabindex="-1" aria-live="polite"></h3><button id="map-reset" type="button">全部项目</button></div>
           <div id="map-projects"></div>
         </section>
 
       <div id="material-list" hidden></div>
     </section>
-      <details class="atlas-more"><summary>求职动态与今日建议</summary>
-      <article class="progress-card">
-        <header><div><span class="eyebrow">求职旅程</span><h2>准备下一场面试</h2></div></header>
-        <p>在求职旅程中查看投递与面试进度。<a href="journey.html">查看旅程 ↗</a></p>
-      </article>
-
+    <details class="atlas-more">
+      <summary>今日求职建议</summary>
       <article class="chat-card">
-        <header><div class="ai-avatar">CO<i></i></div><div><h2>今日求职搭子</h2><p>我在这里，陪你把下一步想清楚</p></div><span class="online">示例</span></header>
-        <div class="chat-stream" id="chat-stream">
+        <header><span>示例对话</span><a href="journey.html">查看求职进展 ↗</a></header>
+        <div class="chat-stream" id="chat-stream" role="log" aria-label="求职建议">
           <div class="message ai"><span>CO</span><div><p>静怡，今天想聊哪段项目？试试把 CoMate 和 PicTale 放在一起，讲讲你怎么把复杂任务拆成用户愿意走完的流程。</p></div></div>
-          <div class="daily-hint"><span>今日职业签</span><strong>从一处用户体验的改变讲起</strong><small>AI 产品 × 交互设计</small></div>
         </div>
         <div class="quick-prompts" aria-label="推荐问题"><button data-prompt="今天我最值得做什么？">今天我最值得做什么？</button><button data-prompt="哪些岗位更适合我？">哪些岗位更适合我？</button><button data-prompt="帮我优化项目表达">帮我优化项目表达</button><button data-prompt="我有点面试焦虑">我有点面试焦虑</button></div>
-        <form class="chat-input" id="chat-form"><button type="button" aria-label="语音">◉</button><input id="chat-text" placeholder="和我聊聊你的求职困惑…" autocomplete="off"><button class="send" type="submit">发送</button></form>
+        <form class="chat-input" id="chat-form"><a href="chat.html">语音聊聊</a><input aria-label="求职问题" id="chat-text" placeholder="和我聊聊你的求职困惑…" autocomplete="off"><button class="send" type="submit">发送</button></form>
       </article>
-      </details>
+    </details>
   </main>
 
   <dialog id="avatar-modal" class="card-modal" aria-labelledby="avatar-title">
@@ -175,7 +171,7 @@
       <div id="preview-materials"></div>
       <div class="profile-tabs"><button class="active" data-tab="intro">个人介绍</button><button data-tab="projects">项目经历</button><button data-tab="role">按岗位看我</button></div>
       <section class="profile-tab ev-role" data-panel="role" aria-label="按岗位看我">
-        <div class="mini-heading"><div><span>目标岗位预览</span><h3>哪些经历能说明我的能力？</h3></div></div>
+        <div class="mini-heading"><div><h3>哪些经历能说明我的能力？</h3></div></div>
         <label class="ev-label">岗位要求 · 按优先级<select id="ev-need"></select></label>
         <div class="ev-switch" aria-label="显示方式"><button data-view="heat">原文高亮</button><button data-view="card">证据短卡</button></div>
         <div id="ev-sources"></div>
@@ -183,7 +179,7 @@
       </section>
 
       <section class="profile-tab is-visible" data-panel="intro">
-        <div class="mini-heading"><div><span>来自项目经历</span><h3>我的能力拼图</h3></div><button id="manage-tags">查看全部</button></div>
+        <div class="mini-heading"><div><h3>我的能力拼图</h3></div><button id="manage-tags">查看全部</button></div>
         <div id="ev-insights"></div>
         <div class="compact-row"><small>能力关键词</small><div class="inline-chips" id="skill-highlights"></div></div>
         <div class="compact-row achievements"><small>荣誉与成就</small><div class="achievement-line" id="all-awards"></div></div>
@@ -191,7 +187,7 @@
       </section>
 
       <section class="profile-tab" data-panel="projects" id="my-projects">
-        <div class="mini-heading"><div><span>代表经历</span><h3>项目成果</h3></div><button id="add-project">添加</button></div>
+        <div class="mini-heading"><div><h3>项目成果</h3></div><button id="add-project">添加</button></div>
       </section>
 
     </article>
@@ -207,7 +203,6 @@
   <dialog id="material-modal" aria-labelledby="material-heading">
     <form id="material-form">
       <button class="modal-close" type="button" aria-label="关闭素材编辑">×</button>
-      <span class="eyebrow">我的职业素材库</span>
       <h2 id="material-heading"></h2>
       <label>素材类别<select id="material-type"></select></label>
       <label><span id="title-hint">标题</span><input id="material-title" maxlength="64" required></label>
@@ -222,7 +217,7 @@
   <dialog id="project-modal" aria-labelledby="project-heading">
     <form id="project-form">
       <button class="modal-close" type="button" aria-label="关闭">×</button>
-      <span class="eyebrow">我的职业全景</span><h2 id="project-heading">添加项目</h2>
+      <h2 id="project-heading">添加项目</h2>
       <label>项目名称<input id="project-name" required maxlength="56"></label>
       <label>我做了什么<textarea id="project-action" rows="3" maxlength="450" required></textarea></label>
       <label>项目成果<textarea id="project-result" rows="2" maxlength="300" required></textarea></label>
@@ -234,12 +229,13 @@
     </form>
   </dialog>
   <dialog id="skills-review" aria-labelledby="skill-heading">
-    <header><span class="eyebrow">DEEPSEEK</span><button id="ai-close" aria-label="关闭提取窗口" type="button">×</button></header>
+    <header><span class="eyebrow">DeepSeek</span><button id="ai-close" aria-label="关闭提取窗口" type="button">×</button></header>
     <h2 id="skill-heading">从项目里发现能力</h2>
     <div id="ai-stage"></div>
     <p id="ai-status" role="status"></p>
   </dialog>
   <div class="toast" id="toast" role="status"></div>
+  <script src="../assets/js/features/candidate/avatar.js"></script>
   <script src="../assets/js/features/candidate/card-contact.js"></script>
   <script src="../assets/js/features/candidate/card-share.js"></script>
   <script src="../assets/js/features/candidate/profile-page.js"></script>

@@ -1,23 +1,4 @@
-.workspace {
-  grid-template-columns:minmax(0,1fr) minmax(360px,35%);
-  grid-template-areas:"atlas preview" "library library" "extra extra";
-  gap:20px;
-  align-items:stretch;
-}
-#career-map {grid-area:atlas;display:flex;flex-direction:column;min-width:0}
-#map-title {font-size:25px;margin:5px 0 0;letter-spacing:-.03em}
-#map-canvas.sky {flex:1 0 332px;max-height:520px}
-#map-canvas.map-list {flex:1;max-height:510px;align-content:start}
-#map-discovery:empty {display:none}
-.atlas-more {grid-area:extra;margin:0}
-.library {grid-area:library;min-width:0}
-.talent-column {
-  grid-area:preview;align-self:start;min-width:0;max-width:none;
-  background:radial-gradient(ellipse at 85% 6%,#203457,transparent 47%),#11141a;
-  border-radius:24px;color:#f9fbff;padding:22px;
-  box-shadow:0 10px 28px #20293a1a;
-}
-.view-head,.preview-header,.trait-head,.preview-id,#library-tabs,.material-row {
+.view-head,.preview-header,.trait-head,.material-row {
   display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
 .view-head h2 {margin:0;font-size:20px}
@@ -28,15 +9,8 @@
 }
 #ev-job option {background:#202838;color:white}
 .preview-more .phone-card {margin:14px 0 0;padding:0;min-height:0;max-width:none;border-radius:0;box-shadow:none;background:none;overflow:visible;overflow-wrap:anywhere}
-.phone-card:before {display:none}
 .preview-header {border-top:1px solid #ffffff21;padding-top:14px;font-size:12px;color:#a9b8d0}
 #share-profile {font-size:12px;color:#b9d6ff;background:none;border:0;cursor:pointer;padding:3px 0}
-.preview-id {justify-content:flex-start;gap:15px;margin:14px 0 11px}
-.preview-id .portrait {width:52px;height:52px;margin:0 0 0 3px;font-size:18px;box-shadow:0 0 0 3px #d6e6ff25;border:1px solid #accfff}
-.preview-id .portrait i {border-width:2px;bottom:1px;right:0;width:12px;height:12px}
-.preview-id h2 {font-size:21px;margin:0}
-.preview-role {font-size:13px;color:#bfd8ff;margin-top:3px}
-.preview-education {font-size:12px;color:#aebbd1;margin:9px 0 10px}
 .preview-tags {display:flex;flex-wrap:wrap;gap:6px}
 .preview-tags span,.preview-tags button {
   font:inherit;font-size:12px;color:#b9d8ff;background:#233752;border:0;border-radius:7px;padding:5px 8px;
@@ -62,18 +36,30 @@
 .preview-more .view-head h2 {margin-right:auto}
 .preview-more .preview-tags {margin-top:10px}
 .preview-more [hidden] {display:none}
-.profile-tabs {gap:4px;flex-wrap:wrap}
-.profile-tabs button {padding:7px 11px}
-.talent-column :focus-visible {outline:2px solid #c1dbff;outline-offset:2px}
-.library h2 {font-size:22px;margin:0}
-#library-tabs {margin-top:16px;justify-content:flex-start;gap:6px 24px;flex-wrap:wrap;border-bottom:1px solid #e9edf4}
-#library-tabs button {padding:8px 0 11px;font-size:14px;border-bottom:2px solid transparent;color:#58677e}
-#library-tabs button[aria-pressed=true] {color:#125cd3;font-weight:650;border-color:#246cea}
-#library-tabs span {font-size:11px;background:#f1f4f8;padding:2px 6px;margin-left:6px;border-radius:8px}
-#library-tabs button[aria-pressed=true] span {background:#e8f1ff}
-#library-projects {margin:0;border:0;padding-top:16px}
-#library-projects h3 {font-size:14px;color:#58667b;font-weight:500}
-#map-projects {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,445px),1fr));column-gap:12px}
+.profile-tabs {display:flex; gap:16px; margin:16px 0; border-bottom:1px solid #ffffff24}
+.profile-tabs button {padding:10px 0; background:none; border:0; border-bottom:2px solid transparent; font-size:14px; color:#c5d1e5}
+.profile-tabs .active {color:white; border-color:currentColor; font-weight:650}
+.profile-tab {display:none; overflow-wrap:anywhere}
+.profile-tab.is-visible {display:block}
+.mini-heading,.project-top {display:flex; align-items:center; justify-content:space-between; gap:8px}
+.mini-heading h3 {margin:4px 0; font-size:16px}
+.mini-heading button,.show-on-map {color:#abceff; background:none; border:0; padding:8px 0; font-size:13px}
+.compact-row {display:grid; grid-template-columns:80px 1fr; gap:8px; padding:12px 0; border-top:1px solid #ffffff21}
+.compact-row small,.project-item small {color:#b9c6d9; font-size:12px}
+.inline-chips,.achievement-line {display:flex; flex-wrap:wrap; gap:5px}
+.achievement-line span {font-size:12px; color:#f3d385}
+.project-item {display:grid; width:100%; gap:6px; text-align:left; color:inherit; background:none; border:0; padding:15px 0 0; border-top:1px solid #ffffff21}
+.project-item p {margin:0; color:#bdcbe1; font-size:13px; line-height:1.6}
+.project-top i {color:#abceff; font-size:13px; font-style:normal}
+.project-item p b {color:#ebf2ff; margin-right:6px}
+#library-tabs {display:flex; gap:clamp(12px,2vw,28px); align-items:center; margin-top:14px; overflow-x:auto; border-bottom:1px solid var(--cm-line)}
+#library-tabs button {padding:10px 0; min-height:44px; white-space:nowrap; border-bottom:2px solid transparent; color:var(--cm-muted); font-size:14px}
+#library-tabs button[aria-pressed=true] {color:var(--cm-ink); font-weight:600; border-color:currentColor}
+#library-tabs span {font-size:12px; margin-left:6px; color:var(--cm-muted); font-variant-numeric:tabular-nums}
+#library-projects {margin-top:4px}
+#library-projects h3 {font-size:14px; color:var(--cm-muted); font-weight:500}
+#library-projects .atlas-head:has(h3:empty) {display:none}
+#library-projects .atlas-head {padding-top:10px}
 #library-status,.library-empty,#material-error {font-size:13px;color:#5a6578}
 #library-status:empty,#material-error:empty {display:none}
 .material-row {padding:16px 0;overflow-wrap:anywhere;font-size:14px}
@@ -93,24 +79,15 @@
 #material-modal .visibility {display:flex;align-items:center}
 #material-delete {border:none;background:none;font-size:13px;color:#a32929}
 #material-error {color:#a32929}
-@media(max-width:980px) {
-  .workspace {grid-template-columns:minmax(0,1fr);grid-template-areas:"atlas" "preview" "library" "extra"}
-  #map-canvas.sky {flex:none}
-  #map-canvas.map-list {flex:none}
-  .talent-column {padding:20px}
-  #trait-quote {min-height:0}
-}
 @media(max-width:680px) {
-  .workspace {gap:14px}
-  .talent-column {padding:16px;border-radius:20px}
-  .library h2,#map-title,.view-head h2 {font-size:18px}
-  #library-tabs {gap:5px 14px;margin-top:12px}
-  #library-tabs button {font-size:13px;padding:6px 0}
-  #library-tabs span {margin-left:4px;padding:1px 4px}
+  .library h2,.view-head h2 {font-size:18px}
+  #library-tabs button {font-size:13px}
+  #library-tabs span {display:none}
+  #library-tabs {gap:8px; justify-content:space-between}
   .preview-traits {padding:12px}
   #ev-job {padding:7px 5px;font-size:12px}
-  #trait-buttons button,.preview-tags span {font-size:11px;padding:5px 6px}
-  .preview-tags {gap:5px}
-  .story-lead .map-controls {gap:12px}
-  .toast {bottom:80px}
+  .profile-tabs {gap:12px}
+  .profile-tabs button {font-size:13px}
+  .compact-row {grid-template-columns:1fr}
+  .material-row small {display:block;margin:4px 0 0}
 }
