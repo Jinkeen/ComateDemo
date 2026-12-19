@@ -2,65 +2,78 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AI 聊聊｜Comate AI</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/css/chat.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="../index.html"><span>CO</span>Comate AI</a>
-    <nav><a href="profile.html">人才名片</a><a class="active" href="chat.html">AI 聊聊</a><a href="journey.html">求职旅程</a></nav>
-    <button class="user-chip" type="button"><span>EL</span>Emma</button>
+    <nav><a href="profile.html">人才名片</a><a aria-current="page" href="chat.html">AI 聊聊</a><a href="journey.html">求职旅程</a></nav>
+    <span class="user-chip"><span>JY</span>王静怡</span>
   </header>
+  <main>
+    <section class="glass" id="home">
+      <button class="history" id="history">我的手记</button>
+      <div class="orb" aria-hidden="true"></div>
+      <h1>今天，想聊点什么？</h1>
+      <p class="sub">面试没说完的话，或是刚发生的小事，随你聊。</p>
+      <button class="primary" id="start" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3l2 5-2 2a14 14 0 0 0 6 6l2-2 5 2v3a2 2 0 0 1-2 2C10 20 4 14 3 5a2 2 0 0 1 2-2Z"/></svg>
+        <span id="start-label">开始语音聊天</span>
+      </button>
+      <div><button id="preview" hidden>试听龙安灵心</button></div>
+      <p class="notice" id="connection" role="status">正在连接本机服务…</p>
+      <a id="local" href="http://127.0.0.1:8798/candidate/chat.html" hidden>打开本机语音页 ↗</a>
+      <details id="privacy"><summary>语音与隐私</summary>
+        <p>开始后，浏览器可能在线转写语音。浏览器识别不可用时可切换到本机 Windows 转写。文字交给 DeepSeek 对话和整理小结。搜索只发送公共关键词，CoMate 不保存录音。</p>
+        <p>工作经历摘录只有在你预览并同意后才写入本机招聘 Excel。你可以直接结束，不分享。</p>
+        <p id="voice-state"></p>
+        <p id="web-state"></p>
+      </details>
+    </section>
 
-  <main class="chat-home" id="chat-home">
-    <section class="welcome">
-      <span class="eyebrow">CAREER COMPANION</span>
-      <h1>今晚，想聊点什么？</h1>
-      <p>不用准备标准答案。几分钟的聊天，会让你的职业画像更接近真实的你。</p>
-      <div class="topic-grid">
-        <button class="topic-card selected" data-topic="帮我复盘一次面试" type="button"><i>01</i><strong>复盘一次面试</strong><span>把刚刚没说清的话，慢慢理出来</span></button>
-        <button class="topic-card" data-topic="聊聊最近让我有成就感的事" type="button"><i>02</i><strong>最近的成就感</strong><span>发现容易被自己忽略的能力</span></button>
-        <button class="topic-card" data-topic="我最近有点求职焦虑" type="button"><i>03</i><strong>聊聊求职焦虑</strong><span>先安顿情绪，再想清下一步</span></button>
+    <section id="call" aria-label="语音通话" hidden>
+      <div class="call-meta"><time id="timer">00:00</time><span id="state" role="status"></span></div>
+      <div class="voice-center">
+        <button class="orb" id="interrupt" aria-label="打断回复，继续说话" disabled></button>
+        <div id="meter" role="meter" aria-label="麦克风音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
       </div>
-      <button class="start-button" id="start-call" type="button"><span class="pulse-dot"></span>开始 3 分钟轻聊</button>
-      <small>随时可以结束，本次对话仅用于完善你的人才画像</small>
-    </section>
-    <aside class="growth-card">
-      <span>本周画像成长</span><strong>68%</strong>
-      <div><i style="width:68%"></i></div>
-      <p>再完成一次聊天，有机会解锁一项「冰山下能力」。</p>
-      <ul><li class="done">项目经历已完善</li><li class="done">职业偏好已了解</li><li>沟通与决策方式待发现</li></ul>
-    </aside>
-  </main>
-
-  <main class="call-scene" id="call-scene" hidden>
-    <div class="call-top"><button id="back-home" type="button">返回</button><span>和 Comate AI 聊聊</span><button type="button">对话记录</button></div>
-    <section class="voice-panel">
-      <span class="call-state" id="call-state">正在倾听</span>
-      <div class="voice-orb" aria-hidden="true"><i></i><i></i><i></i></div>
-      <p class="ai-question" id="ai-question">先从刚刚那场面试开始吧。哪个瞬间让你觉得自己没有表达好？</p>
-      <div class="transcript" id="transcript">你可以像和朋友聊天一样，慢慢说。</div>
-      <time id="timer">00:00</time>
-      <div class="call-controls">
-        <button id="toggle-mic" type="button" aria-label="关闭麦克风"><span>麦克风</span></button>
-        <button class="hangup" id="finish-call" type="button" aria-label="结束通话"><span>结束</span></button>
-        <button id="next-question" type="button" aria-label="下一题"><span>下一题</span></button>
+      <div class="controls">
+        <button id="mute" aria-label="静音" title="静音" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/><path id="slash" d="M3 3l18 18"/></svg>
+        </button>
+        <button id="end" aria-label="挂断" title="挂断">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15v-2c1-5 19-5 20 0v2a1 1 0 0 1-1 1h-4l-1-4H8l-1 4H3a1 1 0 0 1-1-1Z"/></svg>
+        </button>
       </div>
-      <small>Demo 模式，点击“下一题”模拟对话推进</small>
+      <div id="trouble" hidden><p id="problem" role="alert"></p><button id="retry">重试</button></div>
+    </section>
+
+    <section id="result" class="glass" hidden>
+      <div class="bar"><span>通话手记</span><button id="done">完成</button></div>
+      <div id="insight" role="status"></div>
+      <button id="retry-summary" hidden>重新整理</button>
+      <div id="sources"></div>
+      <button id="keep" class="primary" hidden>存入本机手记</button>
+      <details id="approval" hidden>
+        <summary id="review-title"></summary>
+        <div id="review"></div>
+        <p>仅将以上自述、代号、时间和轮次写入本机招聘 Excel。不会提交私人手记。</p>
+        <label><input type="checkbox" id="consent">我同意分享以上全部摘录</label>
+        <button class="primary" id="submit" disabled>确认分享</button>
+        <p id="save-state" role="status"></p>
+      </details>
+    </section>
+    <section id="notes" class="glass" hidden>
+      <div class="bar"><h2>我的手记</h2><button id="close-notes">返回</button></div>
+      <div id="entries"></div>
+      <button id="clear">清空本机手记</button>
     </section>
   </main>
-
-  <div class="result-layer" id="result-layer" hidden>
-    <section class="result-card">
-      <span class="eyebrow">本次聊聊的新发现</span>
-      <h2>你很擅长把混乱的问题<br>重新整理成清晰路径</h2>
-      <p>当面试官追问项目失误时，你会先拆解原因，再补充行动和结果。这个习惯说明你具备稳定的复盘意识。</p>
-      <div class="discovery"><span>新能力</span><strong>结构化复盘</strong><small>来自本次对话的 3 段表达证据</small></div>
-      <div class="result-actions"><button id="discard-result" type="button">暂不加入</button><button class="confirm" id="confirm-result" type="button">加入我的能力拼图</button></div>
-    </section>
-  </div>
-  <div class="toast" id="toast">已加入能力拼图，下次聊天会继续完善它</div>
+  <script src="../assets/js/features/candidate/chat-playback.js"></script>
+  <script src="../assets/js/features/candidate/chat-voice.js"></script>
   <script src="../assets/js/features/candidate/chat-page.js"></script>
 </body>
 </html>

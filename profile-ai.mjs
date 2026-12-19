@@ -1,5 +1,7 @@
 // Node 22+ · node profile-ai.mjs
+import { chatHandler, prepareWorkbook } from './chat-api.mjs';
 import http from 'node:http';
+import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -44,7 +46,8 @@ export function ground(items,output){
     return result;
   });
 }
-export function createApp({key=getKey,send=fetch}={}){
+export function createApp({key=getKey,send=fetch,save,searchKey,tts}={}){
+  const chat=chatHandler({key,send,save,searchKey,tts});
   let running=false;
   return http.createServer(async(req,res)=>{
     const json=(code,data)=>{
@@ -56,6 +59,11 @@ export function createApp({key=getKey,send=fetch}={}){
       if (!/^(?:127\.0\.0\.1|localhost):\d+$/.test(host) ||
           (req.headers.origin && req.headers.origin!=='http://'+host))return json(403,{});
       const route=req.url.split('?')[0];
+      if(route.startsWith('/api/chat/')) {
+        const controller=new AbortController();
+        res.on('close',()=>controller.abort());
+        return await chat(req,json,route,host,controller.signal,res);
+      }
       if(req.method==='GET' && route==='/api/skills/status')return json(200,{ready:Boolean(await key())});
       if(req.method==='POST' && route==='/api/skills'){
         if(req.headers.origin!=='http://'+host || req.headers['content-type']!=='application/json')return json(403,{});
@@ -97,7 +105,13 @@ export function createApp({key=getKey,send=fetch}={}){
   });
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url) {
+  if(process.platform==='win32') await prepareWorkbook().catch(()=>console.warn('本机访谈表暂不可用。'));
   const app=createApp();
   app.on('error',()=>{console.error('本地端口 8798 不可用，请检查是否已运行。');process.exitCode=1;});
-  app.listen(8798,'127.0.0.1',()=>console.log('http://127.0.0.1:8798/candidate/profile.html'));
+  app.listen(8798,'127.0.0.1',()=>{
+    const chat=process.argv.includes('--chat');
+    const url='http://127.0.0.1:8798/candidate/'+(chat?'chat':'profile')+'.html';
+    console.log(url);
+    if(chat && process.platform==='win32') execFile('explorer.exe',[url],{windowsHide:true},()=>{});
+  });
 }
