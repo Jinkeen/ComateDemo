@@ -38,7 +38,8 @@
   height: clamp(384px, 46vh, 470px);
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(135deg, #dbeaff, #e3efff 45%, #e7eaff);
+  font-family: "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", var(--cm-font);
+  background: linear-gradient(148deg, #e5edf8, #d9e6f6 38%, #c4d6f2 62%, #dde6f3);
   border: 0;
 }
 .sky:has(.map-node)::before {
@@ -46,17 +47,19 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 58% 82% at var(--focus-x) var(--focus-y),
-      #2553cb, #3768d9 16%, #6a9df5 33%, #98c1ffbb 53%, #b9d4ff55 76%, transparent),
-    radial-gradient(ellipse 48% 58% at 16% 76%, #97dfffaa, transparent),
-    radial-gradient(ellipse 47% 49% at 81% 25%, #acb8ff95, transparent);
-  opacity: .56;
+    radial-gradient(ellipse 54% 79% at var(--focus-x) var(--focus-y),
+      #284b96, #4162ac 22%, #708fd2a1 43%, transparent),
+    radial-gradient(ellipse 60% 79% at 83% 15%, #99a6ec, transparent),
+    radial-gradient(ellipse 76% 60% at 8% 78%, #85caf9, transparent),
+    linear-gradient(145deg, #d9ebff, #c8dcf9);
+  opacity: .64;
   pointer-events: none;
 }
 .sky.focused::before {opacity:1}
 .sky svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-composite:intersect}
-.sky path { fill:none; stroke:#ffffff5e; stroke-linecap:round; }
-.sky path.linked { stroke:#ffffffb5; }
+.sky path { fill:none; stroke:#ffffff61; stroke-linecap:round; }
+.sky path.linked { stroke:#ffffffd6; }
+.sky button { font-family: inherit; font-weight: 400; font-synthesis: none; }
 .atlas .map-node {
   --diameter: calc(44px + var(--scale) * 6px);
   position: absolute;
@@ -65,8 +68,8 @@
   height: var(--diameter);
   display: grid;
   justify-items: center;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: .012em;
   border-radius: var(--cm-radius);
 }
 .node-dot {
@@ -82,10 +85,14 @@
 .map-node .node-dot {
   width: var(--diameter);
   aspect-ratio: 1;
-  color: #163562;
-  background: linear-gradient(145deg, #ffffff4d, #f8fbff20 68%, #ffffff36);
-  backdrop-filter: blur(15px) saturate(112%);
-  box-shadow: inset 0 .5px 1px #ffffff80, 0 3px 10px #234a9409;
+  color: #152c57;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: -.018em;
+  line-height: 1;
+  background: linear-gradient(157deg, #ffffff91, #ffffff24 58%, #f4fcff40);
+  backdrop-filter: blur(9px) saturate(120%);
+  box-shadow: inset 0 1px 1px #ffffffab, inset 0 -1px 1px #ffffff42, 0 8px 20px -9px #18397440;
   transition: background-color .18s ease;
 }
 .map-node .node-text {
@@ -95,32 +102,30 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #102d53;
+  color: #102344;
+  text-shadow: 0 1px 4px #dbe6ff99;
   line-height: 1.5;
   padding-inline: 4px;
   border-radius: 6px;
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(3px);
 }
 .map-node.hub { --diameter: calc(68px + var(--scale) * 6px); }
-.map-node.hub .node-dot {font-size: 21px}
+.map-node.hub .node-dot {font-size: 30px; font-weight: 350}
+.map-node.hub .node-text {font-size: 15px}
 .map-node[aria-pressed=true] .node-dot {
   background: transparent;
   backdrop-filter: none;
-  box-shadow: inset 0 0 0 1px #ffffffbc;
+  box-shadow: none;
+  border: 1px solid #ffffffcc;
 }
-.map-node:first-of-type[aria-pressed=true] .node-dot,
-.map-node:first-of-type[aria-pressed=true] .node-text {color:white; text-shadow:0 1px 4px #12307366}
-.map-node.hub .node-text {
-  top: calc(100% + 9px);
-  font-weight: 650;
-}
-.map-node.dim .node-dot {background:#ffffff17;box-shadow:inset 0 .5px 1px #ffffff59}
+.map-node:first-of-type[aria-pressed=true] span {color:white; text-shadow:none}
+.map-node.dim .node-dot {background:#ffffff24}
 .map-node.dim .node-text {color:#334e75}
 .map-node[aria-pressed=false]:hover .node-dot {background-color:#ffffff38}
 .atlas .map-node:focus-visible {outline:none}
 .map-node:focus-visible .node-dot {outline:2px solid var(--cm-accent); outline-offset:4px}
 .skill-row[aria-pressed=true] .node-dot {color:white; background:var(--cm-accent)}
-.atlas .see-all {position:absolute;bottom:2px;right:10px;min-height:32px;padding:0 4px;font-size:12px;color:#214781}
+.atlas .see-all {position:absolute;bottom:6px;right:13px;min-height:32px;padding:0 4px;font-size:12px;color:#2f4875}
 .atlas-key {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 17px;color:#626c7e;margin:12px 0;font-size:12px}
 .atlas-key[hidden] {display:none}
 .atlas-key span:before {content:"";display:inline-block;margin-right:7px;vertical-align:middle;width:10px;height:10px;border-radius:50%;background:#84acf1}
@@ -167,8 +172,9 @@
 @container (max-width: 450px) {
   .atlas .map-node {--diameter:calc(44px + var(--scale) * 2px);width:31cqw;font-size:12px}
   .atlas .map-node.hub {--diameter:calc(56px + var(--scale) * 2px)}
-  .map-node .node-dot {font-size:15px}
-  .map-node.hub .node-dot {font-size:19px}
+  .map-node .node-dot {font-size:18px}
+  .map-node.hub .node-dot {font-size:24px}
+  .map-node.hub .node-text {font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.map-node .node-dot {transition:none}}
 .map-controls,.extract-actions,#skills-review header {display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}

@@ -159,19 +159,18 @@
     canvas.style.setProperty('--focus-y',pos[0][1]+'%');
     canvas.classList.toggle('focused', filtered);
     for(let i=0;i<nodes.length;i++)for(let j=0;j<i;j++){
-      const a=nodes[i],b=nodes[j],weight=a.links.get(b.name);
-      if(!weight) continue;
+      const a=nodes[i],b=nodes[j];
+      if(!a.links.has(b.name)) continue;
+      // Keep the whole network visible. Selection changes emphasis, not membership of the edges.
       const lit=selected ? a.name===selected||b.name===selected :
-        chosen?.skills.includes(a.name)&&chosen.skills.includes(b.name);
-      if(filtered && !lit) continue;
+        chosen ? chosen.skills.includes(a.name)&&chosen.skills.includes(b.name) : hub && j===0;
       const [x1,y1]=pos[i], [x2,y2]=pos[j];
       const bend = hub && j===0 ? .14 : .09;
       const cx=(x1+x2)/2+(y2-y1)*bend, cy=(y1+y2)/2-(x2-x1)*bend;
       const path=document.createElementNS(svg.namespaceURI,'path');
       path.setAttribute('d',`M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`);
       path.setAttribute('vector-effect','non-scaling-stroke');
-      path.setAttribute('stroke-width',Math.min(1.7, .8+weight*.2));
-      if(lit || (hub && j===0)) path.classList.add('linked');
+      if(lit) path.classList.add('linked');
       svg.append(path);
     }
     canvas.append(svg);
