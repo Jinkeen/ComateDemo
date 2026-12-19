@@ -27,25 +27,20 @@ function renderCareerFingerprint(projects, groups, normalize) {
   }
 
   function show(domain, skill) {
-    let items = skill?.projects || projects;
-    if (domain && !skill) {
-      const related = new Set(domain.skills.flatMap(item => item.projects));
-      items = projects.filter(p => related.has(p));
-    }
-    $('fingerprint-title').textContent = (skill?.name || domain?.label || '全部经历') + ' · ' + items.length + ' 个项目';
+    const related = new Set(domain.skills.flatMap(item => item.projects));
+    const items = skill?.projects || projects.filter(p => related.has(p));
+    $('fingerprint-title').textContent = (skill?.name || domain.label) + ' · ' + items.length + ' 个项目';
     const content = $('fingerprint-content');
     content.replaceChildren();
-    if (domain) {
-      const filters = node('div', '', 'fingerprint-filters');
-      for (const choice of [null, ...domain.skills]) {
-        const b = node('button', choice ? choice.name : '全部');
-        b.type = 'button';
-        b.setAttribute('aria-pressed', String(choice === (skill || null)));
-        b.onclick = () => show(domain, choice);
-        filters.append(b);
-      }
-      content.append(filters);
+    const filters = node('div', '', 'fingerprint-filters');
+    for (const choice of [null, ...domain.skills]) {
+      const b = node('button', choice ? choice.name : '全部');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(choice === (skill || null)));
+      b.onclick = () => show(domain, choice);
+      filters.append(b);
     }
+    content.append(filters);
     for (const p of items) {
       const details = document.createElement('details');
       details.open = items.length === 1;
@@ -62,8 +57,6 @@ function renderCareerFingerprint(projects, groups, normalize) {
   }
 
   $('fingerprint-stats').textContent = projects.length + ' 个项目 · ' + total + ' 项能力';
-  $('fingerprint-all').onclick = () => show();
-  $('fingerprint-all').hidden = !total;
   host.replaceChildren();
   if (!total) {
     const add = node('button', '添加一段项目经历，生成职业指纹', 'fingerprint-empty');

@@ -1,0 +1,106 @@
+.fingerprint-avatar {position:relative; padding:0; min-width:44px}
+.fingerprint-avatar [data-avatar] {width:100%; height:100%; display:grid; place-items:center}
+.fingerprint-avatar svg {
+  position:absolute; right:-3px; bottom:-2px; width:22px; height:22px; padding:3px; border-radius:50%;
+  fill:none; stroke:white; stroke-width:1.8; background:#20314a; border:2px solid white;
+}
+.fingerprint-avatar:hover svg {background:#165dcf}
+[data-avatar] img,#avatar-preview img {display:block; width:100%; height:100%; border-radius:50%; object-fit:cover}
+.card-note {margin:0 5.7cqi; padding:4cqi 0 5.2cqi; border-top:1px solid #e8ecf2}
+.note-heading,.avatar-actions,.card-modal header,.library-actions {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.card-note .note-heading {margin-bottom:12px}
+.note-heading h3 {font-size:clamp(15px,4.25cqi,19px); margin:0}
+.note-heading small {font-size:12px; color:#66758b}
+.note-editor {display:flex; align-items:flex-end; gap:8px; border:1px solid #dfe6ee; background:#f7f9fc; border-radius:16px; padding:10px 12px}
+.note-editor:focus-within {border-color:#618ee1; box-shadow:0 0 0 3px #dbe9ff99; background:#fff}
+.note-editor textarea {
+  display:block; background:transparent; font:inherit; font-size:14px; color:#192536; border:0;
+  line-height:1.6; padding:0; min-width:0; scroll-margin-bottom:100px;
+}
+.note-editor textarea::placeholder {color:#64748a}
+.workspace .card-note textarea:focus-visible {outline:none}
+.note-editor textarea {flex:1; resize:vertical; min-height:48px; max-height:230px}
+.note-editor svg {flex:none; width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.note-editor button,#avatar-save,#contact-form button {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px;
+  border-radius:23px; background:#17263b; color:white; font-size:14px; padding:0 15px; scroll-margin-bottom:94px;
+}
+.note-editor button:hover,#avatar-save:enabled:hover,#contact-form button:hover {background:#254578}
+#note-status,#avatar-status,#inbox-status {font-size:13px; line-height:1.5; color:#425974; margin:10px 0 0}
+#note-status:empty,#avatar-status:empty,#inbox-status:empty {display:none}
+#avatar-status {color:#af3737}
+.card-modal {border:0; border-radius:22px; width:min(94vw,420px); max-height:84dvh; color:#162943; padding:0 21px 21px}
+.card-modal::backdrop,#profile-details::backdrop {background:#12223d55; backdrop-filter:blur(4px)}
+.card-modal header {position:sticky; top:0; padding:14px 0; border-bottom:1px solid #e9edf2; background:white}
+.card-modal h2 {font-size:18px; margin:0}
+.card-modal button,#profile-details .view-head button {border:none; background:none; color:#2659ad; cursor:pointer; font-size:14px; min-height:40px}
+.card-modal button:disabled {cursor:default; opacity:.5}
+.card-modal header button,#profile-details .view-head button {width:40px; border-radius:50%; background:#eef3fa; font-size:21px; color:#1a2a3e}
+.avatar-options {text-align:center; padding-top:24px}
+#avatar-preview {
+  width:128px; aspect-ratio:1; margin:0 auto 12px; display:grid; place-items:center; border-radius:50%;
+  color:#fff; background:linear-gradient(150deg,#79adff,#215ac9); font-size:42px; font-weight:600;
+}
+.avatar-options small {display:block; color:#54647d; font-size:12px; line-height:1.5}
+.avatar-actions {margin-top:20px; border-top:1px solid #e9edf2; padding-top:15px}
+#notes-list article {padding:16px 0; overflow-wrap:anywhere; border-bottom:1px solid #e9edf2; line-height:1.6}
+#notes-list p {margin:9px 0; font-size:15px; white-space:pre-wrap}
+#notes-list small,#notes-list span {color:#56667a; font-size:13px}
+#notes-list button {float:right; min-height:32px; margin-top:-5px; color:#a63333; font-size:13px}
+.library .atlas-head {flex-wrap:wrap}
+.library-actions {flex-wrap:wrap; gap:14px}
+.library-actions button:not(#map-add) {font-size:13px; min-height:40px; color:#34567d}
+.library-actions button:hover {text-decoration:underline}
+#notes-count {font-variant-numeric:tabular-nums; color:#145acd; font-weight:600}
+@media (max-width:680px) {
+  html {scroll-padding-bottom:86px}
+  .topbar nav {transition:transform .15s}
+  body:has(.card-note textarea:focus) .topbar nav {transform:translateY(calc(100% + 18px))}
+  .card-note {scroll-margin-bottom:18px}
+  .library-actions {gap:12px}
+  .preview-more {padding-inline:13px}
+  .preview-more .view-head {gap:6px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .topbar nav {transition:none}
+}
+#card-share {
+  margin-left:auto; flex:none; display:flex; align-items:center; justify-content:center; gap:5px;
+  padding:0 13px; min-height:40px; color:#174ea6; background:#edf4ff; font-size:13px; font-weight:600; border-radius:22px;
+}
+#card-share:hover {background:#dfeafa}
+#card-share:disabled {cursor:wait; opacity:.6}
+#card-share svg {width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.owner-contact {margin:0 5.7cqi; padding:2.2cqi 0; border-top:1px solid #e8ecf2}
+#edit-contact,#contact-list button {color:#1c59b9; background:none; font-size:13px; padding:0; min-height:40px}
+#edit-contact {min-width:44px; text-align:right}
+#contact-list > div {display:grid; grid-template-columns:46px 1fr 44px; gap:6px; align-items:center; font-size:14px}
+#contact-list span:first-child {font-size:13px; color:#63738c}
+#contact-list span+span {overflow-wrap:anywhere; user-select:all; line-height:1.5}
+#contact-list button {font-size:12px; text-align:right}
+#contact-form p {font-size:13px; line-height:1.65; color:#54647d}
+#contact-form label {display:grid; font-size:14px; gap:6px; margin-top:16px}
+#contact-form input {padding:11px; min-width:0; font-size:16px; border:1px solid #dbe1ea; border-radius:10px}
+#contact-form button {width:100%; margin-top:12px}
+#contact-form #contact-error {color:#a73637}
+.note-editor button {width:40px; padding:0}
+.toast.show {z-index:13; font-size:13px; pointer-events:none}
+@media (max-width:680px) {
+  .toast.show {bottom:88px}
+}
+@media (pointer:coarse) {
+  .note-editor textarea {font-size:16px}
+  .note-editor button,.avatar-actions button {min-height:44px; min-width:44px}
+}
+@container (max-width:390px) {
+  #card-share {width:40px; padding:0}
+  #card-share span {display:none}
+}
+@container (max-width:330px) {
+  #contact-list > div {grid-template-columns:40px 1fr 35px; gap:4px; font-size:13px}
+  .note-heading small {font-size:11px}
+  .fingerprint-card header {gap:9px}
+  .fingerprint-card header p {font-size:11px; text-wrap:balance}
+}

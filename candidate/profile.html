@@ -10,12 +10,13 @@
   <link rel="stylesheet" href="../assets/css/career-map.css">
   <link rel="stylesheet" href="../assets/css/career-fingerprint.css">
   <link rel="stylesheet" href="../assets/css/career-library.css">
+  <link rel="stylesheet" href="../assets/css/card-contact.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="../index.html"><span>CO</span>Comate AI</a>
     <nav><a class="active" href="profile.html">人才名片</a><a href="chat.html">AI聊聊</a><a href="journey.html">求职旅程</a></nav>
-    <span class="user-chip"><span>JY</span>王静怡</span>
+    <span class="user-chip"><span data-avatar>JY</span>王静怡</span>
   </header>
 
   <main class="workspace">
@@ -41,67 +42,54 @@
     <section class="talent-column" aria-label="电子名片">
       <article class="fingerprint-card" aria-labelledby="card-name">
         <header>
-          <span class="fingerprint-avatar" aria-hidden="true">JY</span>
+          <button class="fingerprint-avatar" type="button" id="avatar-edit" aria-label="更换头像" aria-haspopup="dialog">
+            <span data-avatar>JY</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
           <div>
             <h2 id="card-name">王静怡 <span>AI 产品经理</span></h2>
             <p>香港城市大学 · 人机交互硕士在读</p>
           </div>
+          <button id="card-share" type="button" aria-label="一键转发名片" title="转发名片图片">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-4.5 4.5L12 3l4.5 4.5M6 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>
+            <span>转发</span>
+          </button>
         </header>
         <div class="fingerprint-heading">
           <h3>我的能力拼图</h3><span id="fingerprint-stats"></span>
         </div>
         <div id="career-fingerprint" role="group" aria-label="职业指纹"></div>
-        <footer>
-          <span class="brand"><span>CO</span>CoMate</span>
-          <button type="button" id="fingerprint-all" aria-haspopup="dialog">全部经历</button>
-          <a id="fingerprint-portfolio" target="_blank" rel="noopener noreferrer" hidden>作品集 ↗</a>
-        </footer>
+        <section class="owner-contact" aria-labelledby="contact-heading">
+          <div class="note-heading">
+            <h3 id="contact-heading">联系我</h3>
+            <button id="edit-contact" type="button" aria-haspopup="dialog">＋ 添加我的联系方式</button>
+          </div>
+          <div id="contact-list"></div>
+        </section>
+        <form class="card-note" id="card-note" aria-labelledby="note-heading" autocomplete="off">
+          <div class="note-heading">
+            <h3 id="note-heading">给我留言</h3>
+            <small id="note-scope">仅保存在当前浏览器</small>
+          </div>
+          <div class="note-editor">
+            <textarea id="note-body" rows="2" required maxlength="500" aria-label="留言内容" aria-describedby="note-scope" placeholder="有什么想一起聊聊的？"></textarea>
+            <button type="submit" aria-label="提交留言">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+            </button>
+          </div>
+          <p id="note-status" role="status"></p>
+        </form>
       </article>
-      <details class="preview-more">
-        <summary>查看完整资料与岗位依据</summary>
-        <header class="view-head">
-          <h2 id="view-heading">换个视角看我</h2>
-          <select id="ev-job" aria-label="目标岗位"></select>
-        </header>
-      <article class="phone-card" aria-label="岗位预览">
-        <header class="preview-header"><span id="preview-role"></span><button type="button" id="share-profile">复制作品集链接</button></header>
-        <div id="preview-skills" class="preview-tags"></div>
-        <div class="preview-traits">
-          <div class="trait-head"><h3>冰山下的我</h3><span>AI 聊聊 · 示例</span></div>
-          <div id="trait-buttons" class="preview-tags" role="group" aria-label="性格标签"></div>
-          <p id="trait-quote" aria-live="polite"></p>
-        </div>
-        <div id="preview-stories" aria-live="polite"></div>
-        <div id="preview-materials"></div>
-        <div class="profile-tabs"><button class="active" data-tab="intro">个人介绍</button><button data-tab="projects">项目经历</button><button data-tab="role">按岗位看我</button></div>
-        <section class="profile-tab ev-role" data-panel="role" aria-label="按岗位看我">
-          <div class="mini-heading"><div><span>目标岗位预览</span><h3>哪些经历能说明我的能力？</h3></div></div>
-          <label class="ev-label">岗位要求 · 按优先级<select id="ev-need"></select></label>
-          <div class="ev-switch" aria-label="显示方式"><button data-view="heat">原文高亮</button><button data-view="card">证据短卡</button></div>
-          <div id="ev-sources"></div>
-          <div class="ev-gap"><strong>值得补充的一件事</strong><p id="ev-gap"></p><button id="ev-start">和 AI 聊聊这段经历</button></div>
-        </section>
-
-        <section class="profile-tab is-visible" data-panel="intro">
-          <div class="mini-heading"><div><span>来自项目经历</span><h3>我的能力拼图</h3></div><button id="manage-tags">查看全部</button></div>
-          <div id="ev-insights"></div>
-          <div class="compact-row"><small>能力关键词</small><div class="inline-chips" id="skill-highlights"></div></div>
-          <div class="compact-row achievements"><small>荣誉与成就</small><div class="achievement-line" id="all-awards"></div></div>
-          <div class="compact-row"><small>教育背景</small><div class="edu-summary">香港城市大学 · 人机交互硕士<br>武汉工程大学 · 数字媒体技术本科</div></div>
-        </section>
-
-        <section class="profile-tab" data-panel="projects" id="my-projects">
-          <div class="mini-heading"><div><span>代表经历</span><h3>项目成果</h3></div><button id="add-project">添加</button></div>
-        </section>
-
-      </article>
-      </details>
     </section>
 
     <section class="library atlas" id="career-library" aria-labelledby="library-title">
       <header class="atlas-head">
         <h2 id="library-title">我的职业素材库</h2>
-        <button type="button" id="map-add">＋ 新增</button>
+        <div class="library-actions">
+          <button type="button" id="preview-job" aria-haspopup="dialog">岗位预览</button>
+          <button type="button" id="notes-open" aria-haspopup="dialog">本机留言<span id="notes-count"></span></button>
+          <button type="button" id="map-add">＋ 新增</button>
+        </div>
       </header>
       <div id="library-tabs" role="group" aria-label="按类型查看素材"></div>
       <p id="library-status" role="status"></p>
@@ -129,6 +117,85 @@
       </article>
       </details>
   </main>
+
+  <dialog id="avatar-modal" class="card-modal" aria-labelledby="avatar-title">
+    <header>
+      <h2 id="avatar-title">更换头像</h2>
+      <form method="dialog"><button aria-label="取消更换头像">×</button></form>
+    </header>
+    <div class="avatar-options">
+      <span id="avatar-preview">JY</span>
+      <input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <button id="avatar-pick" type="button" autofocus>选择照片</button>
+      <small>JPG、PNG 或 WebP，最多 10 MB · 仅保存在本机</small>
+      <p id="avatar-status" role="alert"></p>
+      <div class="avatar-actions">
+        <button type="button" id="avatar-default">恢复默认</button>
+        <button type="button" id="avatar-save" disabled>保存头像</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="contact-modal" class="card-modal" aria-labelledby="contact-title">
+    <header>
+      <h2 id="contact-title">我的联系方式</h2>
+      <form method="dialog"><button aria-label="取消修改联系方式">×</button></form>
+    </header>
+    <form id="contact-form" autocomplete="off">
+      <p>只填希望公开的方式。保存后会显示在名片和转发图片中，清空后保存即可移除。</p>
+      <label>微信号<input name="wechat" type="text" maxlength="40" placeholder="填写我的微信号" autocapitalize="off" spellcheck="false"></label>
+      <label>邮箱<input name="email" type="email" maxlength="100" placeholder="填写我的邮箱" autocapitalize="off" spellcheck="false"></label>
+      <label>手机<input name="phone" type="tel" maxlength="28" placeholder="填写我的手机号码"></label>
+      <p id="contact-error" role="alert"></p>
+      <button type="submit">保存</button>
+    </form>
+  </dialog>
+  <dialog id="notes-modal" class="card-modal" aria-labelledby="notes-title">
+    <header>
+      <h2 id="notes-title">本机留言</h2>
+      <form method="dialog"><button aria-label="关闭留言">×</button></form>
+    </header>
+    <div id="notes-list"></div>
+    <p id="inbox-status" role="status"></p>
+  </dialog>
+  <dialog class="preview-more" id="profile-details" aria-labelledby="view-heading">
+    <div class="view-head">
+      <h2 id="view-heading">岗位预览</h2>
+      <select id="ev-job" aria-label="目标岗位"></select>
+      <form method="dialog"><button type="submit" aria-label="关闭岗位预览">×</button></form>
+    </div>
+    <article class="phone-card" aria-label="岗位预览">
+      <header class="preview-header"><span id="preview-role"></span><button type="button" id="share-profile">复制作品集链接</button></header>
+      <div id="preview-skills" class="preview-tags"></div>
+      <div class="preview-traits">
+        <div class="trait-head"><h3>冰山下的我</h3><span>AI 聊聊 · 示例</span></div>
+        <div id="trait-buttons" class="preview-tags" role="group" aria-label="性格标签"></div>
+        <p id="trait-quote" aria-live="polite"></p>
+      </div>
+      <div id="preview-stories" aria-live="polite"></div>
+      <div id="preview-materials"></div>
+      <div class="profile-tabs"><button class="active" data-tab="intro">个人介绍</button><button data-tab="projects">项目经历</button><button data-tab="role">按岗位看我</button></div>
+      <section class="profile-tab ev-role" data-panel="role" aria-label="按岗位看我">
+        <div class="mini-heading"><div><span>目标岗位预览</span><h3>哪些经历能说明我的能力？</h3></div></div>
+        <label class="ev-label">岗位要求 · 按优先级<select id="ev-need"></select></label>
+        <div class="ev-switch" aria-label="显示方式"><button data-view="heat">原文高亮</button><button data-view="card">证据短卡</button></div>
+        <div id="ev-sources"></div>
+        <div class="ev-gap"><strong>值得补充的一件事</strong><p id="ev-gap"></p><button id="ev-start">和 AI 聊聊这段经历</button></div>
+      </section>
+
+      <section class="profile-tab is-visible" data-panel="intro">
+        <div class="mini-heading"><div><span>来自项目经历</span><h3>我的能力拼图</h3></div><button id="manage-tags">查看全部</button></div>
+        <div id="ev-insights"></div>
+        <div class="compact-row"><small>能力关键词</small><div class="inline-chips" id="skill-highlights"></div></div>
+        <div class="compact-row achievements"><small>荣誉与成就</small><div class="achievement-line" id="all-awards"></div></div>
+        <div class="compact-row"><small>教育背景</small><div class="edu-summary">香港城市大学 · 人机交互硕士<br>武汉工程大学 · 数字媒体技术本科</div></div>
+      </section>
+
+      <section class="profile-tab" data-panel="projects" id="my-projects">
+        <div class="mini-heading"><div><span>代表经历</span><h3>项目成果</h3></div><button id="add-project">添加</button></div>
+      </section>
+
+    </article>
+  </dialog>
 
   <dialog id="fingerprint-dialog" aria-labelledby="fingerprint-title">
     <header>
@@ -173,6 +240,8 @@
     <p id="ai-status" role="status"></p>
   </dialog>
   <div class="toast" id="toast" role="status"></div>
+  <script src="../assets/js/features/candidate/card-contact.js"></script>
+  <script src="../assets/js/features/candidate/card-share.js"></script>
   <script src="../assets/js/features/candidate/profile-page.js"></script>
   <script src="../assets/js/features/candidate/career-projects.js"></script>
   <script src="../assets/js/features/candidate/skill-extraction.js"></script>

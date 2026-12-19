@@ -87,8 +87,9 @@
     message('Comate · ' + heading(info.project), info.gap);
     dialog.showModal();
   }
+  el('preview-job').onclick = () => el('profile-details').showModal();
   function openRole() {
-    document.querySelector('.preview-more').open = true;
+    el('profile-details').showModal();
     document.querySelector('[data-tab="role"]').click();
   }
   options(job, Object.entries(jobs).map(([id, item]) => [id, item.title]));

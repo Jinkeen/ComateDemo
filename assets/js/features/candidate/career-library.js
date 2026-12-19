@@ -131,12 +131,6 @@ function initCareerLibrary({projects, addProject}) {
     }
   }
   function refresh() {
-    // The general card must never expose a portfolio restricted to a specific role.
-    const portfolio = items.find(m => m.visible && m.role === 'all' && m.type === 'portfolio' && m.url);
-    const cardLink = $('fingerprint-portfolio');
-    cardLink.hidden = !portfolio;
-    if (portfolio) cardLink.href = portfolio.url;
-    else cardLink.removeAttribute('href');
     for (const b of $('library-tabs').children) {
       const id = b.dataset.type;
       const total = id === 'projects' ? projects().length : items.filter(m => m.type === id).length;

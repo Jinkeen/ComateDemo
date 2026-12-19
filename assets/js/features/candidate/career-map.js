@@ -78,6 +78,7 @@
     document.dispatchEvent(new Event('career-projects-updated'));
   }
   function focusGraph() {
+    $('profile-details').close();
     $('career-map').scrollIntoView({block:'start'});
     (canvas.querySelector('[aria-pressed="true"]') || canvas.querySelector('button') || $('map-add')).focus({preventScroll:true});
   }

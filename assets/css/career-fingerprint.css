@@ -5,7 +5,7 @@
   container-type:inline-size; overflow:hidden; border-radius:24px; background:#fff;
   color:#192536; border:1px solid #e3e6ed; box-shadow:0 10px 32px #2c395609;
 }
-.fingerprint-card header,.fingerprint-card footer,.fingerprint-heading {
+.fingerprint-card header,.fingerprint-heading {
   display:flex; align-items:center; margin:0 5.7cqi; gap:10px;
 }
 .fingerprint-card header {padding:6.5cqi 0 5.6cqi; gap:3.8cqi; border-bottom:1px solid #e8ecf2}
@@ -50,21 +50,7 @@
 #career-fingerprint:has([data-domain=more]) svg {transform:translateY(2.4%) scale(.92)}
 .fingerprint-caption {margin:1.6cqi 0 0; padding-bottom:4.6cqi; text-align:center}
 .fingerprint-empty {display:block; padding:42px 5px; margin:auto; color:#1658af; background:none}
-.fingerprint-card footer {border-top:1px solid #e9edf2; padding:4.5cqi 0 5.2cqi; gap:2cqi}
-.fingerprint-card .brand {font:650 3.6cqi 'Segoe UI',sans-serif; gap:1.2cqi; margin-right:auto}
-.fingerprint-card .brand span {width:5.5cqi; height:5.5cqi; border-radius:1.6cqi; font-size:2.4cqi}
-.fingerprint-card footer :is(a,button) {
-  font-size:clamp(12px,3.4cqi,15px); font-weight:500; padding:0 3.9cqi; background:#f0f3f8; color:#1c2a3d;
-  border-radius:99px; line-height:44px; text-decoration:none;
-}
-.fingerprint-card footer a#fingerprint-portfolio {color:white; background:#182539}
-.fingerprint-card footer {scroll-margin-bottom:85px}
-.fingerprint-card footer :is(a,button):hover {filter:brightness(.91)}
 .workspace .fingerprint-card :focus-visible,#fingerprint-dialog :focus-visible {outline:2px solid #1864cb; outline-offset:2px}
-.talent-column > .preview-more {margin-top:10px; background:#151d2a; padding:0 19px; border:0; border-radius:17px}
-.talent-column > .preview-more > summary {margin:0; padding:15px 0; font-size:13px; color:#e2ecff}
-.talent-column > .preview-more[open] {padding-bottom:16px}
-.talent-column > .preview-more .preview-tags {margin-top:10px}
 #fingerprint-dialog {
   width:min(490px,94vw); max-height:84dvh; overflow:auto; padding:0; border:0; border-radius:22px;
   background:white; color:#15273f; overflow-wrap:anywhere; overscroll-behavior:contain;
@@ -91,5 +77,4 @@
 @container (max-width:330px) {
   .fingerprint-label {font-size:12px}
   .fingerprint-label[data-domain=content] {top:79%}
-  .fingerprint-card footer :is(a,button) {padding:0 3cqi}
 }
