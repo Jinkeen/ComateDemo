@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../assets/css/profile-tweaks.css">
   <link rel="stylesheet" href="../assets/css/candidate-evidence.css">
   <link rel="stylesheet" href="../assets/css/career-map.css">
+  <link rel="stylesheet" href="../assets/css/career-fingerprint.css">
   <link rel="stylesheet" href="../assets/css/career-library.css">
 </head>
 <body>
@@ -37,18 +38,33 @@
         <p id="map-msg" role="status"></p>
       </section>
 
-    <section class="talent-column" aria-labelledby="view-heading">
-      <header class="view-head">
-        <h2 id="view-heading">换个视角看我</h2>
-        <select id="ev-job" aria-label="目标岗位"></select>
-      </header>
-      <article class="phone-card" aria-label="动态名片预览">
-        <header class="preview-header"><span>动态名片预览</span><button type="button" id="share-profile">复制作品集链接</button></header>
-        <div class="preview-id">
-          <div class="portrait"><span>JY</span><i></i></div>
-          <div><h2>王静怡</h2><div class="preview-role" id="preview-role"></div></div>
+    <section class="talent-column" aria-label="电子名片">
+      <article class="fingerprint-card" aria-labelledby="card-name">
+        <header>
+          <span class="fingerprint-avatar" aria-hidden="true">JY</span>
+          <div>
+            <h2 id="card-name">王静怡 <span>AI 产品经理</span></h2>
+            <p>香港城市大学 · 人机交互硕士在读</p>
+          </div>
+        </header>
+        <div class="fingerprint-heading">
+          <h3>我的能力拼图</h3><span id="fingerprint-stats"></span>
         </div>
-        <p class="preview-education">香港城市大学 · 人机交互硕士在读</p>
+        <div id="career-fingerprint" role="group" aria-label="职业指纹"></div>
+        <footer>
+          <span class="brand"><span>CO</span>CoMate</span>
+          <button type="button" id="fingerprint-all" aria-haspopup="dialog">全部经历</button>
+          <a id="fingerprint-portfolio" target="_blank" rel="noopener noreferrer" hidden>作品集 ↗</a>
+        </footer>
+      </article>
+      <details class="preview-more">
+        <summary>查看完整资料与岗位依据</summary>
+        <header class="view-head">
+          <h2 id="view-heading">换个视角看我</h2>
+          <select id="ev-job" aria-label="目标岗位"></select>
+        </header>
+      <article class="phone-card" aria-label="岗位预览">
+        <header class="preview-header"><span id="preview-role"></span><button type="button" id="share-profile">复制作品集链接</button></header>
         <div id="preview-skills" class="preview-tags"></div>
         <div class="preview-traits">
           <div class="trait-head"><h3>冰山下的我</h3><span>AI 聊聊 · 示例</span></div>
@@ -57,8 +73,6 @@
         </div>
         <div id="preview-stories" aria-live="polite"></div>
         <div id="preview-materials"></div>
-        <details class="preview-more">
-          <summary>查看完整资料与岗位依据</summary>
         <div class="profile-tabs"><button class="active" data-tab="intro">个人介绍</button><button data-tab="projects">项目经历</button><button data-tab="role">按岗位看我</button></div>
         <section class="profile-tab ev-role" data-panel="role" aria-label="按岗位看我">
           <div class="mini-heading"><div><span>目标岗位预览</span><h3>哪些经历能说明我的能力？</h3></div></div>
@@ -80,8 +94,8 @@
           <div class="mini-heading"><div><span>代表经历</span><h3>项目成果</h3></div><button id="add-project">添加</button></div>
         </section>
 
-        </details>
       </article>
+      </details>
     </section>
 
     <section class="library atlas" id="career-library" aria-labelledby="library-title">
@@ -116,6 +130,13 @@
       </details>
   </main>
 
+  <dialog id="fingerprint-dialog" aria-labelledby="fingerprint-title">
+    <header>
+      <h2 id="fingerprint-title"></h2>
+      <form method="dialog"><button type="submit" aria-label="关闭经历" autofocus>×</button></form>
+    </header>
+    <div id="fingerprint-content"></div>
+  </dialog>
   <dialog id="material-modal" aria-labelledby="material-heading">
     <form id="material-form">
       <button class="modal-close" type="button" aria-label="关闭素材编辑">×</button>
@@ -173,6 +194,7 @@
   <script src="../assets/js/services/candidate-evidence.js"></script>
   <script src="../assets/js/features/candidate/evidence-page.js"></script>
   <script src="../assets/js/features/candidate/career-library.js"></script>
+  <script src="../assets/js/features/candidate/career-fingerprint.js"></script>
   <script src="../assets/js/features/candidate/career-map.js"></script>
 </body>
 </html>

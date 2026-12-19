@@ -74,6 +74,7 @@
       panel.append(wrap);
     }
     library.refresh();
+    renderCareerFingerprint(projects, groups, norm);
     document.dispatchEvent(new Event('career-projects-updated'));
   }
   function focusGraph() {
